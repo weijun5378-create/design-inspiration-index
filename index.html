@@ -104,7 +104,8 @@ a{color:inherit}
 /* Hover website previews */
 .index-table .data-row{cursor:default}
 .index-table .data-row:hover{background:#f4f4f1}
-.preview-row{display:table-row;position:static;transform:none}
+.preview-row{display:table-row;position:static;transform:none;overflow-anchor:none}
+.index-table,.table-wrap{overflow-anchor:none}
 .preview-row>td{position:static;transform:none}
 .preview-cell{padding:12px 0 18px!important;background:#f7f7f5;border-bottom:1px solid #777}
 .preview-panel{display:flex;align-items:stretch;gap:18px;padding:12px;border:1px solid #d7d7d1;background:#f8f8f6}
@@ -323,7 +324,7 @@ a{color:inherit}
     preview.className="preview-row";preview.setAttribute("data-for",String(x.id));
     var colCount=brandMode?6:5,target=websiteOf(x),host=domainOf(x);
     preview.innerHTML='<td colspan="'+colCount+'" class="preview-cell"><div class="preview-panel"><div class="preview-image-wrap"><div class="preview-loading">LOADING WEBSITE PREVIEW / 正在生成网站预览…</div><img class="preview-image" alt="'+esc(x.name)+' website screenshot" loading="eager"></div><div class="preview-meta"><div class="preview-kicker">LIVE WEBSITE PREVIEW / 网站首页预览</div><strong>'+esc(x.name)+'</strong><p>'+esc(x.description||x.overview||"")+'</p><span>'+esc(host)+'</span><a href="'+esc(target)+'" target="_blank" rel="noopener">OPEN WEBSITE ↗</a><small>Preview provided by a third-party screenshot service. / 预览由第三方截图服务生成。</small></div></div></td>';
-    row.insertAdjacentElement("afterend",preview);activePreview=preview;
+    var stableScrollX=window.scrollX,stableScrollY=window.scrollY;row.insertAdjacentElement("afterend",preview);activePreview=preview;requestAnimationFrame(function(){window.scrollTo(stableScrollX,stableScrollY);});
     preview.addEventListener("mouseenter",function(){window.clearTimeout(previewTimer);});
     preview.addEventListener("mouseleave",queuePreviewClose);
     var img=preview.querySelector(".preview-image"),loading=preview.querySelector(".preview-loading");
