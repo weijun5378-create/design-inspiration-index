@@ -104,6 +104,8 @@ a{color:inherit}
 /* Hover website previews */
 .index-table .data-row{cursor:default}
 .index-table .data-row:hover{background:#f4f4f1}
+.preview-row{display:table-row;position:static;transform:none}
+.preview-row>td{position:static;transform:none}
 .preview-cell{padding:12px 0 18px!important;background:#f7f7f5;border-bottom:1px solid #777}
 .preview-panel{display:flex;align-items:stretch;gap:18px;padding:12px;border:1px solid #d7d7d1;background:#f8f8f6}
 .preview-image-wrap{position:relative;flex:0 1 68%;min-width:0;min-height:180px;background:#e8e8e3;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -206,7 +208,7 @@ a{color:inherit}
         <colgroup id="tableCols"><col style="width:19%"><col style="width:15%"><col style="width:42%"><col style="width:15%"><col style="width:9%"></colgroup>
         <thead id="tableHead"><tr><th>WEBSITE<small>网站名称</small></th><th>CATEGORY<small>分类</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 网站介绍</small></th><th>DOMAIN<small>域名</small></th><th>VISIT<small>访问</small></th></tr></thead>
         <tbody id="tableBody"></tbody>
-      </table>      </table>
+      </table>
     </div>
     <div class="bottomline"><span id="bottomCount">01 — 221</span><button class="bottom-filter" id="bottomFilter">FILTER / 筛选</button></div>
   </main>
@@ -310,7 +312,7 @@ a{color:inherit}
       $("tableHead").innerHTML='<tr><th>WEBSITE<small>网站名称</small></th><th>CATEGORY<small>分类</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 网站介绍</small></th><th>DOMAIN<small>域名</small></th><th>VISIT<small>访问</small></th></tr>';
     }
   }
-  function removePreview(){if(activePreview){activePreview.remove();activePreview=null;}}
+  function removePreview(){document.querySelectorAll(".preview-row").forEach(function(row){row.remove();});activePreview=null;}
   function queuePreviewClose(){window.clearTimeout(previewTimer);previewTimer=window.setTimeout(removePreview,260);}
   function screenshotUrl(url){return "https://s.wordpress.com/mshots/v1/"+encodeURIComponent(url)+"?w=1200";}
   function showPreview(row,x,brandMode){
