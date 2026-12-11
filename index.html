@@ -291,15 +291,20 @@ a{color:inherit}
     preview.addEventListener("mouseenter",function(){window.clearTimeout(previewTimer);});
     preview.addEventListener("mouseleave",queuePreviewClose);
     var img=preview.querySelector(".preview-image"),loading=preview.querySelector(".preview-loading");
+    var screenshotRetried=false, screenshotFailed=false;
     img.onload=function(){
-      loading.style.display="none";
-      if(img.currentSrc && img.currentSrc.indexOf("/mshots/v1/default")!==-1){
-        loading.textContent="SCREENSHOT IS BEING GENERATED / 截图正在生成，请稍后再次悬停";loading.style.display="block";
+      if(screenshotFailed)return;
+      if(img.naturalWidth<=400 && !screenshotRetried){
+        screenshotRetried=true;
+        loading.textContent="SCREENSHOT IS BEING GENERATED / 截图正在生成，稍后自动重试…";
+        loading.style.display="block";
         window.setTimeout(function(){if(document.body.contains(img))img.src=screenshotUrl(target)+"&requeue=true";},6500);
+      }else{
+        loading.style.display="none";
       }
     };
     img.onerror=function(){
-      img.onerror=null;img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(host)+"&sz=128";
+      screenshotFailed=true;img.onerror=null;img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(host)+"&sz=128";
       img.classList.add("favicon-fallback");loading.textContent="FULL PREVIEW UNAVAILABLE · FAVICON SHOWN / 暂无网页截图，显示网站图标";loading.style.display="block";
     };
     img.src=screenshotUrl(target);
