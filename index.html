@@ -123,9 +123,42 @@ a{color:inherit}
 
 @media(max-width:900px){.page{padding-left:18px;padding-right:18px}.index-table{min-width:850px}.hero{padding:40px 0 36px}}
 @media(max-width:600px){.page{padding:0 14px 40px}.brand-name{display:none}.hero h1{font-size:43px}.hero{padding:36px 0 30px}.subtitle{font-size:13px}.stats{gap:22px}.toolbar-right{gap:8px}.result-count{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.nav-link{padding:0 9px}.index-table{min-width:800px}}
+
+/* Password gate / 密码入口 */
+.page{display:none}
+.auth-ok .page{display:block}
+.auth-gate{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-ok .auth-gate{display:none}
+.auth-card{width:min(430px,100%);border-top:1px solid #171717;border-bottom:1px solid #171717;padding:34px 0 30px}
+.auth-kicker{font-size:10px;letter-spacing:.12em;color:#888;margin-bottom:18px}
+.auth-title{font-size:34px;font-weight:300;letter-spacing:-.045em;line-height:1.05;margin:0 0 9px;text-transform:uppercase}
+.auth-subtitle{font-size:12px;color:#777;line-height:1.65;margin:0 0 26px}
+.auth-form{display:grid;grid-template-columns:1fr auto;gap:8px}
+.auth-input{height:42px;border:1px solid #171717;border-radius:0;padding:0 12px;outline:0}
+.auth-input:focus{box-shadow:inset 0 0 0 1px #171717}
+.auth-submit{height:42px;border:1px solid #171717;background:#171717;color:#fff;padding:0 17px;cursor:pointer;font-size:11px}
+.auth-error{min-height:18px;margin-top:10px;color:#a22;font-size:11px}
+.auth-note{margin-top:19px;color:#999;font-size:10px;line-height:1.6}
+@media(max-width:600px){.auth-title{font-size:29px}.auth-form{grid-template-columns:1fr}.auth-submit{width:100%}}
+
 </style>
 </head>
 <body>
+
+<div class="auth-gate" id="authGate" aria-label="Password protected site">
+  <div class="auth-card">
+    <div class="auth-kicker">PRIVATE INDEX / 私人索引</div>
+    <h1 class="auth-title">Design Inspiration Index</h1>
+    <p class="auth-subtitle">Enter password to continue.<br>请输入访问密码后进入网站。</p>
+    <form class="auth-form" id="authForm">
+      <input class="auth-input" id="authPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Password / 密码" aria-label="Password">
+      <button class="auth-submit" type="submit">ENTER / 进入</button>
+    </form>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-note">This browser will remain unlocked for 7 days. / 当前浏览器验证成功后将保持登录 7 天。</div>
+  </div>
+</div>
+
 <div class="page">
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">DI</span><span class="brand-name">Design Index</span></a>
@@ -137,6 +170,7 @@ a{color:inherit}
         <button class="icon-btn" id="menuToggle" aria-label="Menu">☰</button>
         <div class="menu-panel" id="menuPanel">
           <button class="menu-item" id="addBtn">＋ Add website / 新增网址</button>
+          <button class="menu-item" id="lockSiteBtn">Lock / 锁定网站</button>
           <button class="menu-item" id="exportBtn">Export backup / 导出备份</button>
           <label class="menu-item" for="importFile">Import backup / 导入备份</label>
           <input class="file-input" type="file" id="importFile" accept="application/json">
@@ -410,5 +444,55 @@ a{color:inherit}
   render();
 })();
 </script>
+
+<script>
+(function(){
+  "use strict";
+  var AUTH_KEY="design-index-auth-until-v1";
+  var AUTH_DAYS=7;
+  var PASSWORD_HASH="738cd6d012cb315ea211a1a0574076b1fa8efaddf5220f3c33e57c517bdefce4";
+  var form=document.getElementById("authForm");
+  var input=document.getElementById("authPassword");
+  var error=document.getElementById("authError");
+  var lockBtn=document.getElementById("lockSiteBtn");
+
+  function isUnlocked(){
+    try{return Number(localStorage.getItem(AUTH_KEY)||0)>Date.now();}catch(e){return false;}
+  }
+  function unlock(){
+    try{localStorage.setItem(AUTH_KEY,String(Date.now()+AUTH_DAYS*24*60*60*1000));}catch(e){}
+    document.body.classList.add("auth-ok");
+    if(error)error.textContent="";
+  }
+  function lock(){
+    try{localStorage.removeItem(AUTH_KEY);}catch(e){}
+    document.body.classList.remove("auth-ok");
+    if(input){input.value="";setTimeout(function(){input.focus();},0);}
+    window.scrollTo(0,0);
+  }
+  async function sha256(value){
+    var data=new TextEncoder().encode(value);
+    var hash=await crypto.subtle.digest("SHA-256",data);
+    return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+  }
+  if(isUnlocked()){unlock();}else{setTimeout(function(){if(input)input.focus();},0);}
+  if(form){
+    form.addEventListener("submit",async function(e){
+      e.preventDefault();
+      var value=input ? input.value : "";
+      if(!value){error.textContent="Please enter the password. / 请输入密码。";return;}
+      try{
+        var digest=await sha256(value);
+        if(digest===PASSWORD_HASH){unlock();}
+        else{error.textContent="Incorrect password. / 密码错误。";input.select();}
+      }catch(err){
+        error.textContent="Browser security check failed. / 浏览器安全校验失败。";
+      }
+    });
+  }
+  if(lockBtn)lockBtn.addEventListener("click",lock);
+})();
+</script>
+
 </body>
 </html>
