@@ -41,7 +41,7 @@ a{color:inherit}
 .filter-button{border:1px solid var(--ink);background:#fff;padding:8px 11px;cursor:pointer;font-size:11px;letter-spacing:.04em}
 .filter-button:hover,.filter-button.active{background:var(--ink);color:#fff}
 .toolbar-right{display:flex;align-items:center;gap:14px;color:#777;font-size:11px}
-.result-count{white-space:nowrap}
+.result-count{white-space:nowrap}.preview-hint{font-size:9px;color:#aaa;letter-spacing:.04em;white-space:nowrap}@media(max-width:600px){.preview-hint{display:none}}
 .sort-select{border:0;background:#fff;color:#555;font-size:11px;outline:0;cursor:pointer}
 .filter-panel{display:none;padding:16px 0 17px;border-bottom:1px solid var(--ink);gap:8px;flex-wrap:wrap}
 .filter-panel.open{display:flex}
@@ -158,7 +158,7 @@ a{color:inherit}
   <main id="directory">
     <div class="toolbar" id="toolbar">
       <button class="filter-button" id="filterToggle">FILTER / 筛选 ＋</button>
-      <div class="toolbar-right"><span class="result-count" id="resultCount">221 websites / 个网站</span>
+      <div class="toolbar-right"><span class="preview-hint">HOVER TO PREVIEW / 悬停查看预览</span><span class="result-count" id="resultCount">237 websites / 个网站</span>
         <select class="sort-select" id="sortSelect" aria-label="Sort">
           <option value="original">SORT: ORIGINAL / 默认顺序</option>
           <option value="name">SORT: A–Z / 名称排序</option>
