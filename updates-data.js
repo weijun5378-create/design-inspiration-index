@@ -4,15 +4,12 @@
  * Publish only items that have passed source verification and editorial review.
  * Fields:
  * id, date (YYYY-MM-DD), brand, category, title, summary,
- * sourceName, sourceUrl, status, publishedAt (actual site publication date),
- * excerpt, observation (editorial interpretation), imageUrl, imageNote, publishedAt (site publication date), abstract, observation
+ * sourceName, sourceUrl, status, publishedAt (site publication date),
+ * abstract, observation (editorial interpretation), imageUrl, imageNote
  */
 window.BRANDPAPER_UPDATES = [
   {
     id: "pilot-frixion-synergy-knock-pale-2026",
-    publishedAt: "2026-12-17",
-    excerpt: "PILOT 为可擦笔系列新增四款常规浅色与两款限定配色，日本已于 12 月 1 日上市。 / Four standard pale colours and two limited colours, released in Japan on 1 December.",
-    observation: "本次公告体现以配色扩展成熟产品系列的做法。是否改变目标用户或提升销量，尚无公开证据；当前参考图也不能用于判断本次新色。 / The announcement illustrates colour-led range extension. Changes in target audience or sales are not established; the reference photo does not document the new colours.",
     publishedAt: "2026-12-17",
     abstract: "新增四款常规浅色及两款限定色，12月1日在日本上市。 / Four new standard pale colours and two limited colours, launched in Japan on 1 December.",
     observation: "此次公告以笔杆配色扩展为重点。值得研究成熟技术系列如何通过色彩形成新的购买理由；现有资料不足以判断结构是否改变或市场销售表现。 / This announcement focuses on body-colour extensions. It is a useful case for studying colour-led differentiation in established technical series; structural changes and sales impact are not established.",
@@ -32,9 +29,6 @@ window.BRANDPAPER_UPDATES = [
   },
   {
     id: "zebra-blen-4s-lu-2026",
-    publishedAt: "2026-12-17",
-    excerpt: "ZEBRA 推出四色圆珠笔与自动铅笔组合，强调职场女性使用场景，计划于 2027 年 1 月在日本上市。 / A four-colour ballpoint and mechanical pencil combination for working women, scheduled for January 2027 in Japan.",
-    observation: "品牌传播强调优雅外观与具体使用人群，值得关注多功能笔如何以场景定位形成差异化。实际市场表现仍待上市后验证。 / The launch messaging foregrounds refined appearance and a specific user group, suggesting a positioning opportunity beyond function count. Market performance remains unverified.",
     publishedAt: "2026-12-17",
     abstract: "面向职场女性的五功能笔，计划2027年1月28日在日本上市。 / A five-function pen positioned for working women, scheduled for Japan on 28 January 2027.",
     observation: "品牌传播将五功能笔与明确的职场人群及优雅外观联系起来，值得观察功能型产品如何通过场景定位形成差异化。实际使用体验及市场效果仍待验证。 / The communication connects multifunctional writing with a specific workplace audience and refined appearance. This is a positioning observation, not evidence of user experience or commercial performance.",
