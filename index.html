@@ -212,6 +212,10 @@ a{color:inherit}
   .updates-view .update-meta{flex-direction:column;gap:4px}
 }
 
+.external-arrow{display:inline-block;width:10px;height:10px;vertical-align:baseline;margin-left:3px;flex:none;color:inherit}
+.external-arrow path{fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.updates-view .update-summary-en{display:block;margin-top:8px;color:#888}
+.updates-view .update-title-en{display:block;font-size:12px;color:#777;margin-top:4px;font-weight:400}
 </style>
 </head>
 <body>
@@ -276,24 +280,24 @@ a{color:inherit}
       <div class="updates-heading">
         <div class="updates-heading-copy">
           <div class="updates-kicker">BRANDPAPER / WEEKLY INTELLIGENCE</div>
-          <h2 id="latestTitle">Latest Updates <span>最新动态</span></h2>
-          <p>Verified stationery brand news, product releases and design references.<br>经来源核实的文具品牌动态、新品发布与设计参考。</p>
+          <h2 id="latestTitle">最新动态 <span>Latest Updates</span></h2>
+          <p>经来源核实的文具品牌动态、新品发布与设计参考。<br>Verified stationery brand news, product releases and design references.</p>
         </div>
-        <div class="updates-summary"><strong id="updatesCount">0</strong><span>UPDATES / 条动态</span></div>
+        <div class="updates-summary"><strong id="updatesCount">0</strong><span>条动态 / UPDATES</span></div>
       </div>
       <div class="updates-controls" aria-label="Filter updates">
-        <label>BRAND / 品牌
-          <select id="updatesBrandFilter"><option value="all">ALL BRANDS / 全部品牌</option></select>
+        <label>品牌 / BRAND
+          <select id="updatesBrandFilter"><option value="all">全部品牌 / ALL BRANDS</option></select>
         </label>
-        <label>TYPE / 类型
-          <select id="updatesTypeFilter"><option value="all">ALL TYPES / 全部类型</option></select>
+        <label>类型 / TYPE
+          <select id="updatesTypeFilter"><option value="all">全部类型 / ALL TYPES</option></select>
         </label>
-        <label>DATE / 时间
+        <label>时间 / DATE
           <select id="updatesDateFilter">
-            <option value="all">ALL DATES / 全部时间</option>
-            <option value="7">LAST 7 DAYS / 最近 7 天</option>
-            <option value="30">LAST 30 DAYS / 最近 30 天</option>
-            <option value="90">LAST 90 DAYS / 最近 90 天</option>
+            <option value="all">全部时间 / ALL DATES</option>
+            <option value="7">最近 7 天 / LAST 7 DAYS</option>
+            <option value="30">最近 30 天 / LAST 30 DAYS</option>
+            <option value="90">最近 90 天 / LAST 90 DAYS</option>
           </select>
         </label>
       </div>
@@ -425,7 +429,7 @@ a{color:inherit}
     var preview=document.createElement("tr");
     preview.className="preview-row";preview.setAttribute("data-for",String(x.id));
     var colCount=brandMode?6:5,target=websiteOf(x),host=domainOf(x);
-    preview.innerHTML='<td colspan="'+colCount+'" class="preview-cell"><div class="preview-panel"><div class="preview-image-wrap"><div class="preview-loading">LOADING WEBSITE PREVIEW / 正在生成网站预览…</div><img class="preview-image" alt="'+esc(x.name)+' website screenshot" loading="eager"></div><div class="preview-meta"><div class="preview-kicker">LIVE WEBSITE PREVIEW / 网站首页预览</div><strong>'+esc(x.name)+'</strong><p>'+esc(x.description||x.overview||"")+'</p><span>'+esc(host)+'</span><a href="'+esc(target)+'" target="_blank" rel="noopener">OPEN WEBSITE ↗</a><small>Preview provided by a third-party screenshot service. / 预览由第三方截图服务生成。</small></div></div></td>';
+    preview.innerHTML='<td colspan="'+colCount+'" class="preview-cell"><div class="preview-panel"><div class="preview-image-wrap"><div class="preview-loading">LOADING WEBSITE PREVIEW / 正在生成网站预览…</div><img class="preview-image" alt="'+esc(x.name)+' website screenshot" loading="eager"></div><div class="preview-meta"><div class="preview-kicker">LIVE WEBSITE PREVIEW / 网站首页预览</div><strong>'+esc(x.name)+'</strong><p>'+esc(x.description||x.overview||"")+'</p><span>'+esc(host)+'</span><a href="'+esc(target)+'" target="_blank" rel="noopener">OPEN WEBSITE<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a><small>Preview provided by a third-party screenshot service. / 预览由第三方截图服务生成。</small></div></div></td>';
     var stableScrollX=window.scrollX,stableScrollY=window.scrollY;row.insertAdjacentElement("afterend",preview);activePreview=preview;requestAnimationFrame(function(){window.scrollTo(stableScrollX,stableScrollY);});
     preview.addEventListener("mouseenter",function(){window.clearTimeout(previewTimer);});
     preview.addEventListener("mouseleave",queuePreviewClose);
@@ -469,11 +473,18 @@ a{color:inherit}
     var types=Array.from(new Set(updatesData.map(function(item){return item.category;}).filter(Boolean))).sort();
     var brandSelect=$("updatesBrandFilter"),typeSelect=$("updatesTypeFilter"),dateSelect=$("updatesDateFilter");
     if(!brandSelect || !typeSelect || !dateSelect)return;
-    brandSelect.innerHTML='<option value="all">ALL BRANDS / 全部品牌</option>'+brands.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
-    typeSelect.innerHTML='<option value="all">ALL TYPES / 全部类型</option>'+types.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+    brandSelect.innerHTML='<option value="all">全部品牌 / ALL BRANDS</option>'+brands.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+    typeSelect.innerHTML='<option value="all">全部类型 / ALL TYPES</option>'+types.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
     brandSelect.value=state.updateBrand;
     typeSelect.value=state.updateType;
     dateSelect.value=state.updatePeriod;
+  }
+  function updateBilingual(value,secondaryClass){
+    var parts=String(value||"").split(" / ");
+    if(parts.length!==2)return esc(value||"");
+    var first=parts[0],second=parts[1];
+    if(!/[\u3400-\u9fff]/.test(first)&&/[\u3400-\u9fff]/.test(second)){var temp=first;first=second;second=temp;}
+    return esc(first)+'<span class="'+secondaryClass+'">'+esc(second)+'</span>';
   }
   function renderUpdatesView(){
     var list=$("updatesList");
@@ -482,26 +493,26 @@ a{color:inherit}
     var items=filteredUpdates();
     $("updatesCount").textContent=items.length;
     if(!items.length){
-      list.innerHTML='<div class="updates-empty"><strong>No matching updates. / 没有符合条件的动态。</strong><p>Try another brand, type or date range.<br>请尝试调整品牌、类型或时间筛选条件。</p><span>NO MATCHING UPDATES / 暂无匹配动态</span></div>';
+      list.innerHTML='<div class="updates-empty"><strong>没有符合条件的动态。 / No matching updates.</strong><p>请尝试调整品牌、类型或时间筛选条件。<br>Try another brand, type or date range.</p><span>暂无匹配动态 / NO MATCHING UPDATES</span></div>';
       return;
     }
     list.innerHTML=items.map(function(item){
       var source=item.sourceUrl
-        ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+' ↗</a>'
-        : '<span class="update-source-missing">SOURCE PENDING / 来源待补充</span>';
+        ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+'<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'
+        : '<span class="update-source-missing">来源待补充 / SOURCE PENDING</span>';
       var status=String(item.status||"Verified").toUpperCase();
       var imageNote=item.imageNote
-        ? '<a class="update-image-note" href="'+esc(item.imageSourceUrl||item.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(item.imageNote)+' ↗</a>'
+        ? '<a class="update-image-note" href="'+esc(item.imageSourceUrl||item.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(item.imageNote)+'<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'
         : "";
       var media=item.imageUrl
         ? '<div class="update-card-media"><a href="'+esc(item.sourceUrl||item.imageSourceUrl||"#")+'" target="_blank" rel="noopener"><img src="'+esc(item.imageUrl)+'" alt="'+esc(item.imageAlt||item.title||"Product image")+'" loading="lazy" decoding="async"></a>'+imageNote+'</div>'
-        : '<div class="update-card-media"><div class="update-image-placeholder"><strong>'+esc(item.brand||"BRAND")+'</strong><span>IMAGE PENDING / 图片待补</span></div></div>';
+        : '<div class="update-card-media"><div class="update-image-placeholder"><strong>'+esc(item.brand||"BRAND")+'</strong><span>图片待补 / IMAGE PENDING</span></div></div>';
       return '<article class="update-card">'+media+
         '<div class="update-card-content">'+
         '<div class="update-meta"><span>'+esc(item.date||"DATE")+'</span><span>'+esc(item.category||"UPDATE")+'</span></div>'+
         '<div class="update-brand">'+esc(item.brand||"INDUSTRY UPDATE")+'</div>'+
-        '<h3>'+esc(item.title||"Untitled update")+'</h3>'+
-        '<p>'+esc(item.summary||"")+'</p>'+
+        '<h3>'+updateBilingual(item.title||"Untitled update","update-title-en")+'</h3>'+
+        '<p>'+updateBilingual(item.summary||"","update-summary-en")+'</p>'+
         '<div class="update-foot">'+source+'<span class="update-status">'+esc(status)+'</span></div>'+
         '</div>'+
       '</article>';
@@ -531,10 +542,10 @@ a{color:inherit}
       var edit=x.custom ? '<button class="edit-link" data-edit="'+esc(x.id)+'">EDIT / 编辑</button>' : "";
       if(brandMode){
         var country=esc(x.country||"—"),market=esc(x.market||"—"),overview=esc(x.overview||x.description||"资料待补充 / To be completed");
-        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT ↗</a>'+edit+'</div></td></tr>';
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       var descText=x.category==="品牌文具" ? [x.country,x.market,x.overview||x.description].filter(Boolean).join(" · ") : (x.description||"—");
-      return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+esc(category)+'<span class="category-en">'+esc(en)+'</span></td><td class="focus-cell">'+esc(descText)+'</td><td class="domain-cell">'+esc(domain)+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT ↗</a>'+edit+'</div></td></tr>';
+      return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+esc(category)+'<span class="category-en">'+esc(en)+'</span></td><td class="focus-cell">'+esc(descText)+'</td><td class="domain-cell">'+esc(domain)+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
     }).join("");
     body.querySelectorAll("[data-edit]").forEach(function(btn){btn.addEventListener("click",function(e){e.stopPropagation();editEntry(btn.getAttribute("data-edit"));});});
     body.querySelectorAll(".data-row").forEach(function(row){
