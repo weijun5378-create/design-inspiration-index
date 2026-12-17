@@ -179,16 +179,37 @@ a{color:inherit}
 .updates-controls label{display:flex;align-items:center;gap:8px;color:#888;font-size:9px;letter-spacing:.05em}
 .updates-controls select{min-width:145px;border:1px solid #c9c9c4;border-radius:0;background:#fff;padding:7px 9px;color:#333;font-size:10px;outline:0}
 .updates-view .updates-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
-.updates-view .update-card{min-height:190px;padding:17px 0 15px}
-.updates-view .update-card h3{font-size:16px}
-.updates-view .update-card p{max-width:760px}
+.updates-view .update-card{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:start;gap:18px;min-height:0;padding:17px 0 15px}
+.updates-view .update-card-media{width:132px;min-width:0}
+.updates-view .update-card-media>a:first-child{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid #e7e7e2;background:#f7f7f4}
+.updates-view .update-card-media img{display:block;width:100%;height:100%;object-fit:contain}
+.updates-view .update-image-note{display:block;margin-top:6px;color:#999;font-size:8px;line-height:1.45;text-decoration:none}
+.updates-view .update-image-note:hover{color:#333}
+.updates-view .update-image-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;aspect-ratio:4/3;border:1px solid #e7e7e2;background:#f7f7f4;color:#aaa}
+.updates-view .update-image-placeholder strong{font-size:14px;font-weight:400;letter-spacing:.08em;color:#777}
+.updates-view .update-image-placeholder span{font-size:8px;letter-spacing:.06em}
+.updates-view .update-card-content{display:flex;flex-direction:column;min-width:0;min-height:174px}
+.updates-view .update-meta{align-items:flex-start}
+.updates-view .update-brand{margin-top:12px}
+.updates-view .update-card h3{font-size:15px;margin:7px 0}
+.updates-view .update-card p{max-width:none;margin:0 0 14px}
+.updates-view .update-foot{margin-top:auto}
 .toolbar.updates-mode .preview-hint,.toolbar.updates-mode .sort-select{display:none}
 @media(max-width:700px){
   .updates-view{padding:20px 0 22px}
   .updates-view .updates-list{grid-template-columns:1fr}
+  .updates-view .update-card{grid-template-columns:112px minmax(0,1fr);gap:13px}
+  .updates-view .update-card-media{width:112px}
+  .updates-view .update-card-content{min-height:155px}
   .updates-controls{align-items:flex-start;flex-direction:column;gap:10px}
   .updates-controls label{width:100%;justify-content:space-between}
   .updates-controls select{flex:1;max-width:68%}
+}
+@media(max-width:420px){
+  .updates-view .update-card{grid-template-columns:94px minmax(0,1fr);gap:11px}
+  .updates-view .update-card-media{width:94px}
+  .updates-view .update-card-content{min-height:145px}
+  .updates-view .update-meta{flex-direction:column;gap:4px}
 }
 
 </style>
@@ -469,12 +490,20 @@ a{color:inherit}
         ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+' ↗</a>'
         : '<span class="update-source-missing">SOURCE PENDING / 来源待补充</span>';
       var status=String(item.status||"Verified").toUpperCase();
-      return '<article class="update-card">'+
+      var imageNote=item.imageNote
+        ? '<a class="update-image-note" href="'+esc(item.imageSourceUrl||item.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(item.imageNote)+' ↗</a>'
+        : "";
+      var media=item.imageUrl
+        ? '<div class="update-card-media"><a href="'+esc(item.sourceUrl||item.imageSourceUrl||"#")+'" target="_blank" rel="noopener"><img src="'+esc(item.imageUrl)+'" alt="'+esc(item.imageAlt||item.title||"Product image")+'" loading="lazy" decoding="async"></a>'+imageNote+'</div>'
+        : '<div class="update-card-media"><div class="update-image-placeholder"><strong>'+esc(item.brand||"BRAND")+'</strong><span>IMAGE PENDING / 图片待补</span></div></div>';
+      return '<article class="update-card">'+media+
+        '<div class="update-card-content">'+
         '<div class="update-meta"><span>'+esc(item.date||"DATE")+'</span><span>'+esc(item.category||"UPDATE")+'</span></div>'+
         '<div class="update-brand">'+esc(item.brand||"INDUSTRY UPDATE")+'</div>'+
         '<h3>'+esc(item.title||"Untitled update")+'</h3>'+
         '<p>'+esc(item.summary||"")+'</p>'+
         '<div class="update-foot">'+source+'<span class="update-status">'+esc(status)+'</span></div>'+
+        '</div>'+
       '</article>';
     }).join("");
   }
