@@ -254,6 +254,23 @@ a{color:inherit}
 /* One continuous divider above the updates grid; no separate card rules */
 .updates-view .updates-list{border-top:1px solid #deded8}
 .updates-view .update-card{border-top:0}
+
+/* Design studio taxonomy and geographic filters */
+.studio-filters{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:13px 0 15px;border-bottom:1px solid var(--soft)}
+.studio-filters[hidden]{display:none!important}
+.studio-filters label{display:flex;align-items:center;gap:9px;color:#777;font-size:10px;letter-spacing:.04em}
+.studio-filters select{min-width:150px;max-width:230px;border:1px solid #c9c9c4;border-radius:0;background:#fff;padding:7px 9px;color:#333;font-size:11px;outline:0}
+.studio-filters select:focus{border-color:#171717}
+.studio-reset{border:0;border-bottom:1px solid #aaa;background:transparent;padding:6px 0;color:#777;font-size:10px;cursor:pointer}
+.studio-reset:hover{color:#111;border-color:#111}
+.index-table.studio-mode{min-width:860px}
+.studio-domain{display:block;margin-top:4px;color:#999;font-size:10px;overflow-wrap:anywhere}
+.studio-location{color:#444}
+.studio-location span{display:block;margin-top:4px;color:#999;font-size:10px}
+.studio-tags{display:flex;flex-wrap:wrap;gap:4px}
+.studio-tag{display:inline-block;border:1px solid #deded9;padding:3px 6px;color:#555;font-size:10px;line-height:1.35;white-space:nowrap}
+@media(max-width:700px){.studio-filters{align-items:stretch;flex-direction:column;gap:9px}.studio-filters label{width:100%;justify-content:space-between}.studio-filters select{flex:1;max-width:68%;min-width:0}.studio-reset{align-self:flex-start}}
+
 </style>
 </head>
 <body>
@@ -314,6 +331,12 @@ a{color:inherit}
       </div>
     </div>
     <div class="filter-panel open" id="filterPanel"></div>
+    <div class="studio-filters" id="studioFilters" hidden aria-label="Design studio filters">
+      <label>专业方向 / SPECIALTY<select id="studioSpecialtyFilter"><option value="all">全部专业方向 / ALL SPECIALTIES</option></select></label>
+      <label>国家 / COUNTRY<select id="studioCountryFilter"><option value="all">全部国家 / ALL COUNTRIES</option></select></label>
+      <label>地区 / REGION<select id="studioRegionFilter"><option value="all">全部地区 / ALL REGIONS</option></select></label>
+      <button type="button" class="studio-reset" id="studioReset">重置筛选 / RESET</button>
+    </div>
     <section class="updates-section updates-view" id="updatesView" hidden aria-labelledby="latestTitle">
       <div class="updates-heading">
         <div class="updates-heading-copy">
@@ -406,7 +429,7 @@ a{color:inherit}
   });
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
-  var state = {category:"__updates__",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all"};
+  var state = {category:"__updates__",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all"};
   var previewTimer = null;
   var activePreview = null;
   var $ = function(id){ return document.getElementById(id); };
@@ -435,23 +458,47 @@ a{color:inherit}
     updatesButton.addEventListener("click",function(){state.category="__updates__";render();});
     panel.appendChild(updatesButton);
   }
+  function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"待核实").split(/\\s*\\/\\s*/)).map(function(v){return String(v).trim();}).filter(Boolean);}
+  function renderStudioFilters(){
+    var panel=$("studioFilters");
+    var active=state.category==="设计公司" && $("filterPanel").classList.contains("open");
+    panel.hidden=!active;
+    if(!active)return;
+    var studios=all().filter(function(x){return x.category==="设计公司";});
+    var countries=new Set(),regions=new Set(),specialties=new Set();
+    studios.forEach(function(x){splitStudioValues(x.country).forEach(function(v){countries.add(v);});splitStudioValues(x.region).forEach(function(v){regions.add(v);});(Array.isArray(x.specialties)?x.specialties:["待补充"]).forEach(function(v){specialties.add(v);});});
+    function fill(id,first,values,selected){var el=$(id);el.innerHTML='<option value="all">' + first + '</option>'+Array.from(values).sort(function(a,b){return a.localeCompare(b,"zh-CN");}).map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");el.value=selected;if(el.value!==selected)el.value="all";}
+    fill("studioSpecialtyFilter","全部专业方向 / ALL SPECIALTIES",specialties,state.studioSpecialty);
+    fill("studioCountryFilter","全部国家 / ALL COUNTRIES",countries,state.studioCountry);
+    fill("studioRegionFilter","全部地区 / ALL REGIONS",regions,state.studioRegion);
+  }
   function filteredRows(){
     var rows=all().filter(function(x){
       var category=x.category||"其他";
       if(state.category!=="全部" && category!==state.category) return false;
+      if(state.category==="设计公司"){
+        var countries=splitStudioValues(x.country),regions=splitStudioValues(x.region),specialties=Array.isArray(x.specialties)?x.specialties:[];
+        if(state.studioCountry!=="all" && countries.indexOf(state.studioCountry)===-1)return false;
+        if(state.studioRegion!=="all" && regions.indexOf(state.studioRegion)===-1)return false;
+        if(state.studioSpecialty!=="all" && specialties.indexOf(state.studioSpecialty)===-1)return false;
+      }
       if(!state.query) return true;
-      var text=[x.name,x.category,x.description,x.overview,x.country,x.market,x.url,x.excelWebsite,x.domain].join(" ").toLowerCase();
+      var text=[x.name,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.url,x.excelWebsite,x.domain].join(" ").toLowerCase();
       return text.indexOf(state.query.toLowerCase())!==-1;
     });
     if(state.sort==="name") rows.sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en");});
     if(state.sort==="category") rows.sort(function(a,b){return String(a.category||"").localeCompare(String(b.category||""),"zh-CN") || String(a.name||"").localeCompare(String(b.name||""),"en");});
     return rows;
   }
-  function setTableMode(brandMode){
+  function setTableMode(brandMode,studioMode){
     $("indexTable").classList.toggle("brand-mode",brandMode);
+    $("indexTable").classList.toggle("studio-mode",studioMode);
     if(brandMode){
       $("tableCols").innerHTML='<col style="width:15%"><col style="width:11%"><col style="width:18%"><col style="width:35%"><col style="width:13%"><col style="width:8%">';
       $("tableHead").innerHTML='<tr><th>BRAND<small>品牌名称</small></th><th>ORIGIN<small>起源国家</small></th><th>MARKETS<small>主销市场</small></th><th>BRAND OVERVIEW<small>品牌概况</small></th><th>WEBSITE<small>官方网站</small></th><th>VISIT<small>访问</small></th></tr>';
+    }else if(studioMode){
+      $("tableCols").innerHTML='<col style="width:20%"><col style="width:15%"><col style="width:25%"><col style="width:30%"><col style="width:10%">';
+      $("tableHead").innerHTML='<tr><th>STUDIO<small>设计机构</small></th><th>COUNTRY / REGION<small>国家 / 地区</small></th><th>SPECIALTIES<small>专业方向</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 机构介绍</small></th><th>VISIT<small>访问</small></th></tr>';
     }else{
       $("tableCols").innerHTML='<col style="width:19%"><col style="width:15%"><col style="width:42%"><col style="width:15%"><col style="width:9%">';
       $("tableHead").innerHTML='<tr><th>WEBSITE<small>网站名称</small></th><th>CATEGORY<small>分类</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 网站介绍</small></th><th>DOMAIN<small>域名</small></th><th>VISIT<small>访问</small></th></tr>';
@@ -578,11 +625,11 @@ a{color:inherit}
 
   function render(){
     var updatesMode=state.category==="__updates__";
-    var rows=updatesMode?[]:filteredRows(),brandMode=!updatesMode && state.category==="品牌文具";
+    var rows=updatesMode?[]:filteredRows(),brandMode=!updatesMode && state.category==="品牌文具",studioMode=!updatesMode && state.category==="设计公司";
     $("updatesView").hidden=!updatesMode;
     $("tableWrap").hidden=updatesMode;
     $("toolbar").classList.toggle("updates-mode",updatesMode);
-    setTableMode(brandMode);
+    setTableMode(brandMode,studioMode);
     $("statSites").textContent=all().length;
     $("statCategories").textContent=cats().length-1;
     var updateCount=updatesMode?filteredUpdates().length:0;
@@ -590,7 +637,7 @@ a{color:inherit}
     $("bottomCount").textContent=updatesMode
       ? (updateCount?"01 — "+String(updateCount).padStart(3,"0"):"00 — 000")
       : (rows.length ? "01 — "+String(rows.length).padStart(3,"0") : "00 — 000");
-    renderFilters();removePreview();
+    renderFilters();renderStudioFilters();removePreview();
     if(updatesMode){renderUpdatesView();$("tableBody").innerHTML="";return;}
     var body=$("tableBody");
     if(!rows.length){body.innerHTML='<tr><td colspan="'+(brandMode?6:5)+'" class="empty">No websites found. / 没有找到匹配的网站。</td></tr>';return;}
@@ -600,6 +647,10 @@ a{color:inherit}
       if(brandMode){
         var country=esc(x.country||"—"),market=esc(x.market||"—"),overview=esc(x.overview||x.description||"资料待补充 / To be completed");
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
+      }
+      if(studioMode){
+        var studioCountry=esc(x.country||"待核实"),studioRegion=esc(x.region||"待核实"),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+esc(domain)+'</span></td><td class="studio-location">'+studioCountry+'<span>'+studioRegion+'</span></td><td><div class="studio-tags">'+studioTags+'</div></td><td class="focus-cell">'+studioDescription+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       var descText=x.category==="品牌文具" ? [x.country,x.market,x.overview||x.description].filter(Boolean).join(" · ") : (x.description||"—");
       return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+esc(category)+'<span class="category-en">'+esc(en)+'</span></td><td class="focus-cell">'+esc(descText)+'</td><td class="domain-cell">'+esc(domain)+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
@@ -646,7 +697,7 @@ a{color:inherit}
   });
   $("filterToggle").addEventListener("click",function(){
     var panel=$("filterPanel"),open=!panel.classList.contains("open");
-    panel.classList.toggle("open",open);$("filterToggle").classList.toggle("active",open);
+    panel.classList.toggle("open",open);$("filterToggle").classList.toggle("active",open);renderStudioFilters();
     $("filterToggle").textContent=open?"FILTER / 筛选 −":"FILTER / 筛选 ＋";
   });
   $("bottomFilter").addEventListener("click",function(){$("filterToggle").click();window.scrollTo({top:$("toolbar").offsetTop,behavior:"smooth"});});
@@ -656,6 +707,10 @@ a{color:inherit}
   });
   $("search").addEventListener("input",function(){state.query=this.value.trim();render();});
   $("sortSelect").addEventListener("change",function(){state.sort=this.value;render();});
+  $("studioSpecialtyFilter").addEventListener("change",function(){state.studioSpecialty=this.value;render();});
+  $("studioCountryFilter").addEventListener("change",function(){state.studioCountry=this.value;render();});
+  $("studioRegionFilter").addEventListener("change",function(){state.studioRegion=this.value;render();});
+  $("studioReset").addEventListener("click",function(){state.studioSpecialty="all";state.studioCountry="all";state.studioRegion="all";render();});
   $("updatesBrandFilter").addEventListener("change",function(){state.updateBrand=this.value;render();});
   $("updatesTypeFilter").addEventListener("change",function(){state.updateType=this.value;render();});
   $("updatesDateFilter").addEventListener("change",function(){state.updatePeriod=this.value;render();});
