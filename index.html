@@ -170,6 +170,27 @@ a{color:inherit}
 .auth-note{margin-top:19px;color:#999;font-size:10px;line-height:1.6}
 @media(max-width:600px){.auth-title{font-size:29px}.auth-form{grid-template-columns:1fr}.auth-submit{width:100%}}
 
+
+/* Integrated Latest Updates category */
+.updates-view[hidden]{display:none!important}
+.updates-view{margin:0 0 22px;padding:26px 0 28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.updates-view .updates-heading{margin-bottom:18px}
+.updates-controls{display:flex;flex-wrap:wrap;gap:9px 18px;padding:12px 0 15px;border-top:1px solid #deded8;border-bottom:1px solid #deded8;margin-bottom:2px}
+.updates-controls label{display:flex;align-items:center;gap:8px;color:#888;font-size:9px;letter-spacing:.05em}
+.updates-controls select{min-width:145px;border:1px solid #c9c9c4;border-radius:0;background:#fff;padding:7px 9px;color:#333;font-size:10px;outline:0}
+.updates-view .updates-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+.updates-view .update-card{min-height:190px;padding:17px 0 15px}
+.updates-view .update-card h3{font-size:16px}
+.updates-view .update-card p{max-width:760px}
+.toolbar.updates-mode .preview-hint,.toolbar.updates-mode .sort-select{display:none}
+@media(max-width:700px){
+  .updates-view{padding:20px 0 22px}
+  .updates-view .updates-list{grid-template-columns:1fr}
+  .updates-controls{align-items:flex-start;flex-direction:column;gap:10px}
+  .updates-controls label{width:100%;justify-content:space-between}
+  .updates-controls select{flex:1;max-width:68%}
+}
+
 </style>
 </head>
 <body>
@@ -192,7 +213,6 @@ a{color:inherit}
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">DI</span><span class="brand-name">Design Index</span></a>
     <div class="top-right">
-      <a class="nav-link" href="#latest">LATEST</a>
       <a class="nav-link" href="#directory">DIRECTORY</a>
       <a class="nav-link active" href="#directory">INDEX</a>
       <button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button>
@@ -219,17 +239,6 @@ a{color:inherit}
       <div class="stat"><strong id="statCategories">7</strong><span>CATEGORIES / 分类</span></div>
     </div>
   </section>
-  <section class="updates-section" id="latest" aria-labelledby="latestTitle">
-    <div class="updates-heading">
-      <div class="updates-heading-copy">
-        <div class="updates-kicker">BRANDPAPER / WEEKLY INTELLIGENCE</div>
-        <h2 id="latestTitle">Latest Updates <span>最新动态</span></h2>
-        <p>Verified stationery brand news, product releases and design references.<br>经来源核实的文具品牌动态、新品发布与设计参考。</p>
-      </div>
-      <div class="updates-summary"><strong id="updatesCount">0</strong><span>UPDATES / 条动态</span></div>
-    </div>
-    <div class="updates-list" id="updatesList" aria-live="polite"></div>
-  </section>
   <main id="directory">
     <div class="toolbar" id="toolbar">
       <button class="filter-button active" id="filterToggle">FILTER / 筛选 −</button>
@@ -242,14 +251,41 @@ a{color:inherit}
       </div>
     </div>
     <div class="filter-panel open" id="filterPanel"></div>
-    <div class="table-wrap">
+    <section class="updates-section updates-view" id="updatesView" hidden aria-labelledby="latestTitle">
+      <div class="updates-heading">
+        <div class="updates-heading-copy">
+          <div class="updates-kicker">BRANDPAPER / WEEKLY INTELLIGENCE</div>
+          <h2 id="latestTitle">Latest Updates <span>最新动态</span></h2>
+          <p>Verified stationery brand news, product releases and design references.<br>经来源核实的文具品牌动态、新品发布与设计参考。</p>
+        </div>
+        <div class="updates-summary"><strong id="updatesCount">0</strong><span>UPDATES / 条动态</span></div>
+      </div>
+      <div class="updates-controls" aria-label="Filter updates">
+        <label>BRAND / 品牌
+          <select id="updatesBrandFilter"><option value="all">ALL BRANDS / 全部品牌</option></select>
+        </label>
+        <label>TYPE / 类型
+          <select id="updatesTypeFilter"><option value="all">ALL TYPES / 全部类型</option></select>
+        </label>
+        <label>DATE / 时间
+          <select id="updatesDateFilter">
+            <option value="all">ALL DATES / 全部时间</option>
+            <option value="7">LAST 7 DAYS / 最近 7 天</option>
+            <option value="30">LAST 30 DAYS / 最近 30 天</option>
+            <option value="90">LAST 90 DAYS / 最近 90 天</option>
+          </select>
+        </label>
+      </div>
+      <div class="updates-list" id="updatesList" aria-live="polite"></div>
+    </section>
+    <div class="table-wrap" id="tableWrap">
       <table class="index-table" id="indexTable">
         <colgroup id="tableCols"><col style="width:19%"><col style="width:15%"><col style="width:42%"><col style="width:15%"><col style="width:9%"></colgroup>
         <thead id="tableHead"><tr><th>WEBSITE<small>网站名称</small></th><th>CATEGORY<small>分类</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 网站介绍</small></th><th>DOMAIN<small>域名</small></th><th>VISIT<small>访问</small></th></tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-    <div class="bottomline"><span id="bottomCount">01 — 221</span><button class="bottom-filter" id="bottomFilter">FILTER / 筛选</button></div>
+    <div class="bottomline" id="bottomline"><span id="bottomCount">01 — 221</span><button class="bottom-filter" id="bottomFilter">FILTER / 筛选</button></div>
   </main>
   <footer class="footer">DESIGN INSPIRATION INDEX · PERSONAL REFERENCE DIRECTORY<br>个人设计灵感资料库。自定义网址保存在当前浏览器，可通过导出 / 导入 JSON 进行备份和迁移。</footer>
 </div>
@@ -307,7 +343,7 @@ a{color:inherit}
   });
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
-  var state = {category:"全部",query:"",sort:"original"};
+  var state = {category:"全部",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all"};
   var previewTimer = null;
   var activePreview = null;
   var $ = function(id){ return document.getElementById(id); };
@@ -330,6 +366,11 @@ a{color:inherit}
       b.addEventListener("click",function(){state.category=c;render();});
       panel.appendChild(b);
     });
+    var updatesButton=document.createElement("button");
+    updatesButton.className="filter-chip updates-chip"+(state.category==="__updates__"?" active":"");
+    updatesButton.innerHTML="最新动态 <span>Latest Updates · "+updatesData.length+"</span>";
+    updatesButton.addEventListener("click",function(){state.category="__updates__";render();});
+    panel.appendChild(updatesButton);
   }
   function filteredRows(){
     var rows=all().filter(function(x){
@@ -386,18 +427,44 @@ a{color:inherit}
     };
     img.src=screenshotUrl(target);
   }
-  function renderUpdates(){
+  function filteredUpdates(){
+    var cutoff=state.updatePeriod==="all"?null:Date.now()-Number(state.updatePeriod)*24*60*60*1000;
+    return updatesData.filter(function(item){
+      if(state.updateBrand!=="all" && item.brand!==state.updateBrand)return false;
+      if(state.updateType!=="all" && item.category!==state.updateType)return false;
+      if(cutoff!==null){
+        var date=new Date(String(item.date||"")+"T00:00:00");
+        if(Number.isNaN(date.getTime()) || date.getTime()<cutoff)return false;
+      }
+      if(state.query){
+        var haystack=[item.brand,item.category,item.title,item.summary,item.sourceName,item.status].join(" ").toLowerCase();
+        if(haystack.indexOf(state.query.toLowerCase())===-1)return false;
+      }
+      return true;
+    }).sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""));});
+  }
+  function syncUpdateFilterOptions(){
+    var brands=Array.from(new Set(updatesData.map(function(item){return item.brand;}).filter(Boolean))).sort();
+    var types=Array.from(new Set(updatesData.map(function(item){return item.category;}).filter(Boolean))).sort();
+    var brandSelect=$("updatesBrandFilter"),typeSelect=$("updatesTypeFilter"),dateSelect=$("updatesDateFilter");
+    if(!brandSelect || !typeSelect || !dateSelect)return;
+    brandSelect.innerHTML='<option value="all">ALL BRANDS / 全部品牌</option>'+brands.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+    typeSelect.innerHTML='<option value="all">ALL TYPES / 全部类型</option>'+types.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+    brandSelect.value=state.updateBrand;
+    typeSelect.value=state.updateType;
+    dateSelect.value=state.updatePeriod;
+  }
+  function renderUpdatesView(){
     var list=$("updatesList");
     if(!list)return;
-    var items=updatesData.slice().sort(function(a,b){
-      return String(b.date||"").localeCompare(String(a.date||""));
-    });
+    syncUpdateFilterOptions();
+    var items=filteredUpdates();
     $("updatesCount").textContent=items.length;
     if(!items.length){
-      list.innerHTML='<div class="updates-empty"><strong>Weekly monitoring has started. / 每周情报监测已启动。</strong><p>Verified brand, product and design updates will appear here after editorial review.<br>经过来源核实与人工审核的品牌、新品及设计动态将在这里发布。</p><span>NO UPDATES PUBLISHED YET / 暂无已发布动态</span></div>';
+      list.innerHTML='<div class="updates-empty"><strong>No matching updates. / 没有符合条件的动态。</strong><p>Try another brand, type or date range.<br>请尝试调整品牌、类型或时间筛选条件。</p><span>NO MATCHING UPDATES / 暂无匹配动态</span></div>';
       return;
     }
-    list.innerHTML=items.slice(0,9).map(function(item){
+    list.innerHTML=items.map(function(item){
       var source=item.sourceUrl
         ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+' ↗</a>'
         : '<span class="update-source-missing">SOURCE PENDING / 来源待补充</span>';
@@ -413,13 +480,21 @@ a{color:inherit}
   }
 
   function render(){
-    var rows=filteredRows(),brandMode=state.category==="品牌文具";
+    var updatesMode=state.category==="__updates__";
+    var rows=updatesMode?[]:filteredRows(),brandMode=!updatesMode && state.category==="品牌文具";
+    $("updatesView").hidden=!updatesMode;
+    $("tableWrap").hidden=updatesMode;
+    $("toolbar").classList.toggle("updates-mode",updatesMode);
     setTableMode(brandMode);
     $("statSites").textContent=all().length;
     $("statCategories").textContent=cats().length-1;
-    $("resultCount").textContent=rows.length+" websites / 个网站";
-    $("bottomCount").textContent=rows.length ? "01 — "+String(rows.length).padStart(3,"0") : "00 — 000";
+    var updateCount=updatesMode?filteredUpdates().length:0;
+    $("resultCount").textContent=updatesMode?updateCount+" updates / 条动态":rows.length+" websites / 个网站";
+    $("bottomCount").textContent=updatesMode
+      ? (updateCount?"01 — "+String(updateCount).padStart(3,"0"):"00 — 000")
+      : (rows.length ? "01 — "+String(rows.length).padStart(3,"0") : "00 — 000");
     renderFilters();removePreview();
+    if(updatesMode){renderUpdatesView();$("tableBody").innerHTML="";return;}
     var body=$("tableBody");
     if(!rows.length){body.innerHTML='<tr><td colspan="'+(brandMode?6:5)+'" class="empty">No websites found. / 没有找到匹配的网站。</td></tr>';return;}
     body.innerHTML=rows.map(function(x){
@@ -484,6 +559,9 @@ a{color:inherit}
   });
   $("search").addEventListener("input",function(){state.query=this.value.trim();render();});
   $("sortSelect").addEventListener("change",function(){state.sort=this.value;render();});
+  $("updatesBrandFilter").addEventListener("change",function(){state.updateBrand=this.value;render();});
+  $("updatesTypeFilter").addEventListener("change",function(){state.updateType=this.value;render();});
+  $("updatesDateFilter").addEventListener("change",function(){state.updatePeriod=this.value;render();});
   $("menuToggle").addEventListener("click",function(e){e.stopPropagation();$("menuPanel").classList.toggle("open");});
   document.addEventListener("click",function(e){if(!e.target.closest(".menu-wrap"))$("menuPanel").classList.remove("open");});
   document.addEventListener("keydown",function(e){
@@ -511,7 +589,6 @@ a{color:inherit}
     reader.readAsText(file);
   });
   render();
-  renderUpdates();
 })();
 </script>
 
