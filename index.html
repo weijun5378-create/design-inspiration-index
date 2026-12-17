@@ -458,7 +458,7 @@ a{color:inherit}
     updatesButton.addEventListener("click",function(){state.category="__updates__";render();});
     panel.appendChild(updatesButton);
   }
-  function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"待核实").split(/\\s*\\/\\s*/)).map(function(v){return String(v).trim();}).filter(Boolean);}
+  function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"待核实").split(/\s*\/\s*/)).map(function(v){return String(v).trim();}).filter(Boolean);}
   function renderStudioFilters(){
     var panel=$("studioFilters");
     var active=state.category==="设计公司" && $("filterPanel").classList.contains("open");
@@ -477,7 +477,7 @@ a{color:inherit}
       var category=x.category||"其他";
       if(state.category!=="全部" && category!==state.category) return false;
       if(state.category==="设计公司"){
-        var countries=splitStudioValues(x.country),regions=splitStudioValues(x.region),specialties=Array.isArray(x.specialties)?x.specialties:[];
+        var countries=splitStudioValues(x.country),regions=splitStudioValues(x.region),specialties=Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"];
         if(state.studioCountry!=="all" && countries.indexOf(state.studioCountry)===-1)return false;
         if(state.studioRegion!=="all" && regions.indexOf(state.studioRegion)===-1)return false;
         if(state.studioSpecialty!=="all" && specialties.indexOf(state.studioSpecialty)===-1)return false;
