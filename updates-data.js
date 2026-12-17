@@ -4,11 +4,14 @@
  * Publish only items that have passed source verification and editorial review.
  * Fields:
  * id, date (YYYY-MM-DD), brand, category, title, summary,
- * sourceName, sourceUrl, status
+ * sourceName, sourceUrl, status, publishedAt (site publication date), abstract, observation
  */
 window.BRANDPAPER_UPDATES = [
   {
     id: "pilot-frixion-synergy-knock-pale-2026",
+    publishedAt: "2026-12-17",
+    abstract: "新增四款常规浅色及两款限定色，12月1日在日本上市。 / Four new standard pale colours and two limited colours, launched in Japan on 1 December.",
+    observation: "此次公告以笔杆配色扩展为重点。值得研究成熟技术系列如何通过色彩形成新的购买理由；现有资料不足以判断结构是否改变或市场销售表现。 / This announcement focuses on body-colour extensions. It is a useful case for studying colour-led differentiation in established technical series; structural changes and sales impact are not established.",
     date: "2026-11-10",
     brand: "PILOT",
     category: "新品发布 · 色彩更新 / PRODUCT LAUNCH · COLOUR UPDATE",
@@ -25,6 +28,9 @@ window.BRANDPAPER_UPDATES = [
   },
   {
     id: "zebra-blen-4s-lu-2026",
+    publishedAt: "2026-12-17",
+    abstract: "面向职场女性的五功能笔，计划2027年1月28日在日本上市。 / A five-function pen positioned for working women, scheduled for Japan on 28 January 2027.",
+    observation: "品牌传播将五功能笔与明确的职场人群及优雅外观联系起来，值得观察功能型产品如何通过场景定位形成差异化。实际使用体验及市场效果仍待验证。 / The communication connects multifunctional writing with a specific workplace audience and refined appearance. This is a positioning observation, not evidence of user experience or commercial performance.",
     date: "2026-12-07",
     brand: "ZEBRA",
     category: "新品发布 · 多功能笔 / PRODUCT LAUNCH · MULTI-FUNCTION PEN",
