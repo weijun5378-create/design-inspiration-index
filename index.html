@@ -343,7 +343,7 @@ a{color:inherit}
       <button class="filter-button active" id="filterToggle">FILTER / 筛选 −</button>
       <div class="toolbar-right"><span class="preview-hint">HOVER TO PREVIEW / 悬停查看预览</span><span class="result-count" id="resultCount">237 websites / 个网站</span>
         <select class="sort-select" id="sortSelect" aria-label="Sort">
-          <option value="original">SORT: ORIGINAL / 默认顺序</option>
+          <option value="original">SORT: ORIGINAL / 收录顺序</option>
           <option value="name">SORT: A–Z / 名称排序</option>
           <option value="category">SORT: CATEGORY / 分类排序</option>
         </select>
@@ -448,6 +448,15 @@ a{color:inherit}
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
   var state = {category:"__updates__",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all"};
+  var sortPreferences = Object.create(null);
+  function defaultSortFor(category){
+    return ["设计公司","插画公司","品牌文具","字体设计","线上店铺"].indexOf(category)!==-1?"name":"original";
+  }
+  function selectCategory(category){
+    state.category=category;
+    state.sort=sortPreferences[category]||defaultSortFor(category);
+    render();
+  }
   var previewTimer = null;
   var activePreview = null;
   var $ = function(id){ return document.getElementById(id); };
@@ -467,13 +476,13 @@ a{color:inherit}
       var b=document.createElement("button");
       b.className="filter-chip"+(state.category===c?" active":"");
       b.innerHTML=esc(c)+" <span>"+esc(categoryLabel(c))+" · "+count+"</span>";
-      b.addEventListener("click",function(){state.category=c;render();});
+      b.addEventListener("click",function(){selectCategory(c);});
       panel.appendChild(b);
     });
     var updatesButton=document.createElement("button");
     updatesButton.className="filter-chip updates-chip"+(state.category==="__updates__"?" active":"");
     updatesButton.innerHTML="最新动态 <span>Latest Updates · "+updatesData.length+"</span>";
-    updatesButton.addEventListener("click",function(){state.category="__updates__";render();});
+    updatesButton.addEventListener("click",function(){selectCategory("__updates__");});
     panel.appendChild(updatesButton);
   }
   function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"").split(/\s*\/\s*/)).map(function(v){return String(v).trim();}).filter(function(v){return v&&v!=="待核实";});}
@@ -644,6 +653,7 @@ a{color:inherit}
     $("updatesView").hidden=!updatesMode;
     $("tableWrap").hidden=updatesMode;
     $("toolbar").classList.toggle("updates-mode",updatesMode);
+    $("sortSelect").value=state.sort;
     setTableMode(brandMode,studioMode);
     $("statSites").textContent=all().length;
     $("statCategories").textContent=cats().length-1;
@@ -721,7 +731,7 @@ a{color:inherit}
     if(row.classList.contains("open")) $("search").focus(); else {$("search").value="";state.query="";render();}
   });
   $("search").addEventListener("input",function(){state.query=this.value.trim();render();});
-  $("sortSelect").addEventListener("change",function(){state.sort=this.value;render();});
+  $("sortSelect").addEventListener("change",function(){state.sort=this.value;sortPreferences[state.category]=state.sort;render();});
   $("studioSpecialtyFilter").addEventListener("change",function(){state.studioSpecialty=this.value;render();});
   $("studioCountryFilter").addEventListener("change",function(){state.studioCountry=this.value;render();});
   $("studioRegionFilter").addEventListener("change",function(){state.studioRegion=this.value;render();});
