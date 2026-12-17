@@ -101,6 +101,32 @@ a{color:inherit}
 .file-input{display:none}
 .footer{border-top:1px solid #ccc;margin-top:24px;padding-top:14px;color:#999;font-size:10px;line-height:1.7}
 
+/* Latest Updates / 最新动态 */
+.updates-section{padding:27px 0 34px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:0 0 34px}
+.updates-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
+.updates-kicker{font-size:9px;letter-spacing:.12em;color:#888;margin-bottom:10px}
+.updates-heading h2{font-size:clamp(25px,3vw,38px);font-weight:300;letter-spacing:-.045em;margin:0}
+.updates-heading h2 span{font-size:12px;letter-spacing:0;color:#888;margin-left:8px}
+.updates-heading-copy p{font-size:11px;line-height:1.7;color:#777;margin:9px 0 0}
+.updates-summary{display:flex;align-items:baseline;gap:7px;white-space:nowrap;color:#888;font-size:9px;letter-spacing:.06em}
+.updates-summary strong{font-size:22px;font-weight:300;color:var(--ink)}
+.updates-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+.update-card{display:flex;flex-direction:column;min-width:0;padding:15px 0 13px;border-top:1px solid #bdbdb8;min-height:190px}
+.update-meta{display:flex;justify-content:space-between;gap:8px;color:#999;font-size:9px;letter-spacing:.05em}
+.update-brand{font-size:10px;color:#777;letter-spacing:.06em;margin-top:17px}
+.update-card h3{font-size:15px;line-height:1.45;font-weight:400;margin:7px 0}
+.update-card p{font-size:11px;line-height:1.7;color:#777;margin:0 0 16px}
+.update-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:10px}
+.update-foot a{font-size:10px;text-decoration:none;border-bottom:1px solid #aaa;padding-bottom:2px}
+.update-foot a:hover{border-color:#111}
+.update-status,.update-source-missing{font-size:8px;color:#999;letter-spacing:.06em}
+.updates-empty{grid-column:1/-1;border-top:1px solid #bdbdb8;padding:22px 0 8px}
+.updates-empty strong{font-size:13px;font-weight:400}
+.updates-empty p{font-size:11px;line-height:1.7;color:#777;margin:8px 0 13px}
+.updates-empty>span{font-size:9px;letter-spacing:.08em;color:#aaa}
+@media(max-width:800px){.updates-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}}
+@media(max-width:600px){.updates-section{padding:22px 0 26px;margin-bottom:28px}.updates-heading{align-items:flex-start}.updates-heading h2{font-size:27px}.updates-heading h2 span{display:block;margin:5px 0 0}.updates-summary{padding-top:20px}.updates-list{grid-template-columns:1fr}.update-card{min-height:0;padding:14px 0}.update-brand{margin-top:12px}.top-right{gap:4px}.nav-link{font-size:9px;padding:0 7px}}
+
 /* Hover website previews */
 .index-table .data-row{cursor:default}
 .index-table .data-row:hover{background:#f4f4f1}
@@ -166,6 +192,7 @@ a{color:inherit}
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">DI</span><span class="brand-name">Design Index</span></a>
     <div class="top-right">
+      <a class="nav-link" href="#latest">LATEST</a>
       <a class="nav-link" href="#directory">DIRECTORY</a>
       <a class="nav-link active" href="#directory">INDEX</a>
       <button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button>
@@ -191,6 +218,17 @@ a{color:inherit}
       <div class="stat"><strong id="statSites">221</strong><span>WEBSITES / 网站</span></div>
       <div class="stat"><strong id="statCategories">7</strong><span>CATEGORIES / 分类</span></div>
     </div>
+  </section>
+  <section class="updates-section" id="latest" aria-labelledby="latestTitle">
+    <div class="updates-heading">
+      <div class="updates-heading-copy">
+        <div class="updates-kicker">BRANDPAPER / WEEKLY INTELLIGENCE</div>
+        <h2 id="latestTitle">Latest Updates <span>最新动态</span></h2>
+        <p>Verified stationery brand news, product releases and design references.<br>经来源核实的文具品牌动态、新品发布与设计参考。</p>
+      </div>
+      <div class="updates-summary"><strong id="updatesCount">0</strong><span>UPDATES / 条动态</span></div>
+    </div>
+    <div class="updates-list" id="updatesList" aria-live="polite"></div>
   </section>
   <main id="directory">
     <div class="toolbar" id="toolbar">
@@ -239,6 +277,7 @@ a{color:inherit}
 <script src="data-4.js"></script>
 <script src="data-5.js"></script>
 <script src="brand-data.js"></script>
+<script src="updates-data.js"></script>
 <script>
 (function(){
   "use strict";
@@ -253,6 +292,7 @@ a{color:inherit}
   };
   var baseData = window.DESIGN_DATA || [];
   var stationeryData = window.STATIONERY_DATA || {supp:{},adds:[]};
+  var updatesData = Array.isArray(window.BRANDPAPER_UPDATES) ? window.BRANDPAPER_UPDATES : [];
   var hiddenCategories = ["设计工具"];
   baseData.forEach(function(item){
     if(item.category === "品牌文具"){
@@ -346,6 +386,32 @@ a{color:inherit}
     };
     img.src=screenshotUrl(target);
   }
+  function renderUpdates(){
+    var list=$("updatesList");
+    if(!list)return;
+    var items=updatesData.slice().sort(function(a,b){
+      return String(b.date||"").localeCompare(String(a.date||""));
+    });
+    $("updatesCount").textContent=items.length;
+    if(!items.length){
+      list.innerHTML='<div class="updates-empty"><strong>Weekly monitoring has started. / 每周情报监测已启动。</strong><p>Verified brand, product and design updates will appear here after editorial review.<br>经过来源核实与人工审核的品牌、新品及设计动态将在这里发布。</p><span>NO UPDATES PUBLISHED YET / 暂无已发布动态</span></div>';
+      return;
+    }
+    list.innerHTML=items.slice(0,9).map(function(item){
+      var source=item.sourceUrl
+        ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+' ↗</a>'
+        : '<span class="update-source-missing">SOURCE PENDING / 来源待补充</span>';
+      var status=String(item.status||"Verified").toUpperCase();
+      return '<article class="update-card">'+
+        '<div class="update-meta"><span>'+esc(item.date||"DATE")+'</span><span>'+esc(item.category||"UPDATE")+'</span></div>'+
+        '<div class="update-brand">'+esc(item.brand||"INDUSTRY UPDATE")+'</div>'+
+        '<h3>'+esc(item.title||"Untitled update")+'</h3>'+
+        '<p>'+esc(item.summary||"")+'</p>'+
+        '<div class="update-foot">'+source+'<span class="update-status">'+esc(status)+'</span></div>'+
+      '</article>';
+    }).join("");
+  }
+
   function render(){
     var rows=filteredRows(),brandMode=state.category==="品牌文具";
     setTableMode(brandMode);
@@ -445,6 +511,7 @@ a{color:inherit}
     reader.readAsText(file);
   });
   render();
+  renderUpdates();
 })();
 </script>
 
