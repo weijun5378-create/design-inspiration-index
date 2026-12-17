@@ -558,6 +558,18 @@ a{color:inherit}
         '</div>'+
       '</article>';
     }).join("");
+    list.querySelectorAll(".update-card-media img").forEach(function(img){
+      function unavailable(){
+        var link=img.parentElement;
+        if(!link || !link.parentElement)return;
+        var placeholder=document.createElement("div");
+        placeholder.className="update-image-placeholder";
+        placeholder.textContent="图片暂不可用 / IMAGE UNAVAILABLE";
+        link.replaceWith(placeholder);
+      }
+      img.addEventListener("error",unavailable,{once:true});
+      if(img.complete&&!img.naturalWidth)unavailable();
+    });
   }
 
   function render(){
