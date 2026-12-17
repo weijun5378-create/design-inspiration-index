@@ -273,6 +273,23 @@ a{color:inherit}
 .studio-tag{display:inline-block;border:1px solid #deded9;padding:3px 6px;color:#555;font-size:10px;line-height:1.35;white-space:nowrap}
 @media(max-width:700px){.studio-filters{align-items:stretch;flex-direction:column;gap:9px}.studio-filters label{width:100%;justify-content:space-between}.studio-filters select{flex:1;max-width:68%;min-width:0}.studio-reset{align-self:flex-start}}
 
+
+/* Final responsive layout for Latest Updates; keep after all earlier rules. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  #updatesView .updates-list { grid-template-columns: minmax(0, 1fr); }
+  #updatesView .update-card { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  #updatesView .updates-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #updatesView .update-card { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; min-width: 0; padding: 20px 0; }
+  #updatesView .update-card + .update-card { border-top: 1px solid #deded8; }
+  #updatesView .update-card-media, #updatesView .update-card-content { width: 100%; min-width: 0; max-width: none; min-height: 0; }
+  #updatesView .update-card-media img { display: block; width: 100%; height: auto; object-fit: contain; }
+  #updatesView .updates-controls { border-bottom: 0; margin-bottom: 0; }
+  #updatesView .update-card h3 { font-size: 17px; overflow-wrap: anywhere; }
+  #updatesView .update-card p { font-size: 13px; line-height: 1.7; }
+}
+
 </style>
 </head>
 <body>
