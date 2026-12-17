@@ -343,7 +343,7 @@ a{color:inherit}
   });
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
-  var state = {category:"全部",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all"};
+  var state = {category:"__updates__",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all"};
   var previewTimer = null;
   var activePreview = null;
   var $ = function(id){ return document.getElementById(id); };
