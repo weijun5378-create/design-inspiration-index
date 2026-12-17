@@ -458,7 +458,7 @@ a{color:inherit}
     updatesButton.addEventListener("click",function(){state.category="__updates__";render();});
     panel.appendChild(updatesButton);
   }
-  function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"待核实").split(/\s*\/\s*/)).map(function(v){return String(v).trim();}).filter(Boolean);}
+  function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"").split(/\s*\/\s*/)).map(function(v){return String(v).trim();}).filter(function(v){return v&&v!=="待核实";});}
   function renderStudioFilters(){
     var panel=$("studioFilters");
     var active=state.category==="设计公司" && $("filterPanel").classList.contains("open");
@@ -649,7 +649,7 @@ a{color:inherit}
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       if(studioMode){
-        var studioCountry=esc(x.country||"待核实"),studioRegion=esc(x.region||"待核实"),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
+        var studioCountry=esc(splitStudioValues(x.country).join(" / ")),studioRegion=esc(splitStudioValues(x.region).join(" / ")),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+esc(domain)+'</span></td><td class="studio-location">'+studioCountry+'<span>'+studioRegion+'</span></td><td><div class="studio-tags">'+studioTags+'</div></td><td class="focus-cell">'+studioDescription+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       var descText=x.category==="品牌文具" ? [x.country,x.market,x.overview||x.description].filter(Boolean).join(" · ") : (x.description||"—");
