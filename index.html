@@ -181,8 +181,8 @@ a{color:inherit}
 .updates-view .updates-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
 .updates-view .update-card{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:start;gap:18px;min-height:0;padding:17px 0 15px}
 .updates-view .update-card-media{width:132px;min-width:0}
-.updates-view .update-card-media>a:first-child{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid #e7e7e2;background:#f7f7f4}
-.updates-view .update-card-media img{display:block;width:100%;height:100%;object-fit:contain}
+.updates-view .update-card-media>a:first-child{display:block;width:100%;overflow:hidden;border:1px solid #e7e7e2;background:#f7f7f4}
+.updates-view .update-card-media img{display:block;width:100%;height:auto;object-fit:contain}
 .updates-view .update-image-note{display:block;margin-top:6px;color:#999;font-size:8px;line-height:1.45;text-decoration:none}
 .updates-view .update-image-note:hover{color:#333}
 .updates-view .update-image-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;aspect-ratio:4/3;border:1px solid #e7e7e2;background:#f7f7f4;color:#aaa}
@@ -192,9 +192,11 @@ a{color:inherit}
 .updates-view .update-meta{align-items:flex-start}
 .updates-view .update-brand{margin-top:12px}
 .updates-view .update-card h3{font-size:15px;margin:7px 0}
+.updates-view .update-card h3 a{color:inherit;text-decoration:none}
+.updates-view .update-card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
 .updates-view .update-card p{max-width:none;margin:0 0 14px}
 .updates-view .update-foot{margin-top:auto}
-.toolbar.updates-mode .preview-hint,.toolbar.updates-mode .sort-select{display:none}
+.toolbar.updates-mode .preview-hint,.toolbar.updates-mode .sort-select,.toolbar.updates-mode .result-count{display:none}
 @media(max-width:700px){
   .updates-view{padding:20px 0 22px}
   .updates-view .updates-list{grid-template-columns:1fr}
@@ -220,7 +222,7 @@ a{color:inherit}
 /* Editorial intelligence: responsive media, concise cards, expandable evidence */
 .updates-view .updates-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
 .updates-view .update-card{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:20px;min-width:0;padding:20px 0}
-.updates-view .update-card-media{width:100%;max-width:240px}
+.updates-view .update-card-media{width:100%;max-width:none}
 .updates-view .update-card-content{min-height:0}
 .updates-view .update-meta{flex-wrap:wrap}
 .updates-view .update-foot{flex-wrap:wrap;align-items:flex-start}
@@ -239,12 +241,12 @@ a{color:inherit}
 .update-observation h4{font-size:11px;font-weight:500;margin:0 0 8px}
 .update-observation small{display:block;color:#777;font-size:10px;line-height:1.5;margin-bottom:8px}
 .update-card-media>a:first-child{cursor:zoom-in}
-@media(max-width:1100px) and (min-width:701px){.updates-view .updates-list{grid-template-columns:1fr}.updates-view .update-card{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:1100px) and (min-width:701px){.updates-view .updates-list{grid-template-columns:1fr}.updates-view .update-card{grid-template-columns:minmax(0,34%) minmax(0,1fr)}}
 @media(max-width:700px){
+.updates-view .updates-list{grid-template-columns:1fr}
 .updates-view .update-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}
 .updates-view .update-card-media{width:100%;max-width:none}
 .updates-view .update-card-content{min-height:0}
-.updates-view .update-card-media>a:first-child{aspect-ratio:4/3}
 .updates-view .update-meta{flex-direction:row;flex-wrap:wrap}
 .updates-heading{flex-direction:column;align-items:flex-start;gap:14px}
 .updates-summary{padding:0;gap:22px}
@@ -342,7 +344,6 @@ a{color:inherit}
         <div class="updates-heading-copy">
           <div class="updates-kicker">BRANDPAPER / WEEKLY INTELLIGENCE</div>
           <h2 id="latestTitle">最新动态 <span>Latest Updates</span></h2>
-          <p>经来源核实的文具品牌动态、新品发布与设计参考。<br>Verified stationery brand news, product releases and design references.</p>
         </div>
         <div class="updates-summary"><div><strong id="updatesCount">0</strong><span>条动态 / UPDATES</span></div><div><strong id="updatesBrands">0</strong><span>涉及品牌 / BRANDS</span></div><div><strong id="updatesPublished">—</strong><span>最近发布 / LAST PUBLISHED</span></div></div>
       </div>
@@ -585,10 +586,8 @@ a{color:inherit}
       return;
     }
     list.innerHTML=items.map(function(item){
-      var source=item.sourceUrl
-        ? '<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+esc(item.sourceName||"SOURCE")+'<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'
-        : '<span class="update-source-missing">来源待补充 / SOURCE PENDING</span>';
-      var status=String(item.status||"待核实 / Pending verification");
+      var title=updateBilingual(item.title||"Untitled update","update-title-en");
+      if(item.sourceUrl)title='<a href="'+esc(item.sourceUrl)+'" target="_blank" rel="noopener">'+title+'</a>';
       var imageNote=item.imageNote
         ? '<a class="update-image-note" href="'+esc(item.imageSourceUrl||item.sourceUrl||"#")+'" target="_blank" rel="noopener">'+esc(item.imageNote)+'<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'
         : "";
@@ -599,13 +598,12 @@ a{color:inherit}
         '<div class="update-card-content">'+
         '<div class="update-meta"><span>'+esc(item.date||"DATE")+'</span><span>'+esc(item.category||"UPDATE")+'</span></div>'+
         '<div class="update-brand">'+esc(item.brand||"INDUSTRY UPDATE")+'</div>'+
-        '<h3>'+updateBilingual(item.title||"Untitled update","update-title-en")+'</h3>'+
+        '<h3>'+title+'</h3>'+
         '<p>'+updateBilingual(item.abstract||item.summary||"","update-summary-en")+'</p>'+
         '<details class="update-details"><summary>查看详情 / Read more</summary>'+
         (item.abstract?'<p>'+updateBilingual(item.summary||"","update-summary-en")+'</p>':"")+
         (item.observation?'<div class="update-observation"><h4>设计观察 / Design observation</h4><small>Brandpaper 编辑分析，非品牌官方结论 / Editorial analysis, not an official brand claim.</small><p>'+updateBilingual(item.observation,"update-summary-en")+'</p></div>':"")+
         '</details>'+
-        '<div class="update-foot">'+source+'<span class="update-status">'+esc(status)+'</span></div>'+
         '</div>'+
       '</article>';
     }).join("");
