@@ -290,6 +290,7 @@ a{color:inherit}
   #updatesView .update-card p { font-size: 13px; line-height: 1.7; }
 }
 
+ .supplier-address-link{color:inherit;text-decoration:none;border-bottom:1px solid #aaa;padding-bottom:2px;line-height:1.7}.supplier-address-link:hover{border-color:#171717;color:#171717}#updatesView{display:none!important}
 </style>
 </head>
 <body>
@@ -422,7 +423,6 @@ a{color:inherit}
 <script src="data-5.js"></script>
 <script src="brand-data.js"></script>
 <script src="suppliers-data.js"></script>
-<script src="updates-data.js"></script>
 <script>
 (function(){
   "use strict";
@@ -464,7 +464,7 @@ a{color:inherit}
   });
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
-  var state = {category:"__updates__",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all",supplierCategory:"all",supplierType:"all"};
+  var state = {category:"全部",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all",supplierCategory:"all",supplierType:"all"};
   var sortPreferences = Object.create(null);
   function defaultSortFor(category){
     return ["设计公司","插画公司","品牌文具","字体设计","线上店铺","供应商资源"].indexOf(category)!==-1?"name":"original";
@@ -496,11 +496,6 @@ a{color:inherit}
       b.addEventListener("click",function(){selectCategory(c);});
       panel.appendChild(b);
     });
-    var updatesButton=document.createElement("button");
-    updatesButton.className="filter-chip updates-chip"+(state.category==="__updates__"?" active":"");
-    updatesButton.innerHTML="最新动态 <span>Latest Updates · "+updatesData.length+"</span>";
-    updatesButton.addEventListener("click",function(){selectCategory("__updates__");});
-    panel.appendChild(updatesButton);
   }
   function splitStudioValues(value){return (Array.isArray(value)?value:String(value||"").split(/\s*\/\s*/)).map(function(v){return String(v).trim();}).filter(function(v){return v&&v!=="待核实";});}
   function renderSupplierFilters(){
@@ -716,8 +711,8 @@ a{color:inherit}
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       if(supplierMode){
-        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),address=esc(x.address||""),intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
-        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+address+'</td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
+        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),address=String(x.address||""),addressHtml=address?'<a class="supplier-address-link" href="https://uri.amap.com/search?keyword='+encodeURIComponent(address)+'&city='+encodeURIComponent("温州")+'" target="_blank" rel="noopener" title="在高德地图中查看企业位置">'+esc(address)+' ↗</a>':"—",intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+addressHtml+'</td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
       }
       if(studioMode){
         var studioCountry=esc(splitStudioValues(x.country).join(" / ")),studioRegion=esc(splitStudioValues(x.region).join(" / ")),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
