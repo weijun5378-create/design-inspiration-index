@@ -358,7 +358,6 @@ a{color:inherit}
     </div>
     <div class="studio-filters" id="supplierFilters" hidden aria-label="Supplier filters">
       <label>产品品类 / PRODUCT CATEGORY<select id="supplierCategoryFilter"><option value="all">全部品类 / ALL CATEGORIES</option></select></label>
-      <label>资源类型 / RESOURCE TYPE<select id="supplierTypeFilter"><option value="all">全部类型 / ALL TYPES</option></select></label>
       <button type="button" class="studio-reset" id="supplierReset">重置筛选 / RESET</button>
     </div>
     <section class="updates-section updates-view" id="updatesView" hidden aria-labelledby="latestTitle">
@@ -510,10 +509,9 @@ a{color:inherit}
     panel.hidden=!active;
     if(!active)return;
     var suppliers=all().filter(function(x){return x.category==="供应商资源";});
-    var categories=new Set(),types=new Set();
+    var categories=new Set();
     suppliers.forEach(function(x){
       String(x.categories||"").split(/[、，,]/).forEach(function(v){v=v.trim();if(v)categories.add(v);});
-      if(x.type)types.add(x.type);
     });
     function fill(id,first,values,selected){
       var el=$(id);
@@ -521,7 +519,6 @@ a{color:inherit}
       el.value=selected;if(el.value!==selected)el.value="all";
     }
     fill("supplierCategoryFilter","全部品类 / ALL CATEGORIES",categories,state.supplierCategory);
-    fill("supplierTypeFilter","全部类型 / ALL TYPES",types,state.supplierType);
   }
   function renderStudioFilters(){
     var panel=$("studioFilters");
@@ -543,7 +540,6 @@ a{color:inherit}
       if(state.category==="供应商资源"){
         var supplierCategories=String(x.categories||"").split(/[、，,]/).map(function(v){return v.trim();});
         if(state.supplierCategory!=="all" && supplierCategories.indexOf(state.supplierCategory)===-1)return false;
-        if(state.supplierType!=="all" && x.type!==state.supplierType)return false;
       }
       if(state.category==="设计公司"){
         var countries=splitStudioValues(x.country),regions=splitStudioValues(x.region),specialties=Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"];
@@ -567,8 +563,8 @@ a{color:inherit}
       $("tableCols").innerHTML='<col style="width:15%"><col style="width:11%"><col style="width:18%"><col style="width:35%"><col style="width:13%"><col style="width:8%">';
       $("tableHead").innerHTML='<tr><th>BRAND<small>品牌名称</small></th><th>ORIGIN<small>起源国家</small></th><th>MARKETS<small>主销市场</small></th><th>BRAND OVERVIEW<small>品牌概况</small></th><th>WEBSITE<small>官方网站</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(state.category==="供应商资源"){
-      $("tableCols").innerHTML='<col style="width:22%"><col style="width:25%"><col style="width:13%"><col style="width:30%"><col style="width:10%">';
-      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>RESOURCE TYPE<small>资源类型</small></th><th>FOCUS / NOTES<small>研究方向</small></th><th>VISIT<small>访问</small></th></tr>';
+      $("tableCols").innerHTML='<col style="width:22%"><col style="width:25%"><col style="width:43%"><col style="width:10%">';
+      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>COMPANY INTRODUCTION<small>公司介绍</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(studioMode){
       $("tableCols").innerHTML='<col style="width:20%"><col style="width:15%"><col style="width:25%"><col style="width:30%"><col style="width:10%">';
       $("tableHead").innerHTML='<tr><th>STUDIO<small>设计机构</small></th><th>COUNTRY / REGION<small>国家 / 地区</small></th><th>SPECIALTIES<small>专业方向</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 机构介绍</small></th><th>VISIT<small>访问</small></th></tr>';
@@ -720,8 +716,8 @@ a{color:inherit}
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       if(supplierMode){
-        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),focus=esc(x.focus||"—");
-        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="category-cell">'+esc(x.type||"—")+'</td><td class="focus-cell">'+focus+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
+        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
       }
       if(studioMode){
         var studioCountry=esc(splitStudioValues(x.country).join(" / ")),studioRegion=esc(splitStudioValues(x.region).join(" / ")),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
@@ -787,8 +783,7 @@ a{color:inherit}
   $("studioRegionFilter").addEventListener("change",function(){state.studioRegion=this.value;render();});
   $("studioReset").addEventListener("click",function(){state.studioSpecialty="all";state.studioCountry="all";state.studioRegion="all";render();});
   $("supplierCategoryFilter").addEventListener("change",function(){state.supplierCategory=this.value;render();});
-  $("supplierTypeFilter").addEventListener("change",function(){state.supplierType=this.value;render();});
-  $("supplierReset").addEventListener("click",function(){state.supplierCategory="all";state.supplierType="all";render();});
+  $("supplierReset").addEventListener("click",function(){state.supplierCategory="all";render();});
   $("updatesBrandFilter").addEventListener("change",function(){state.updateBrand=this.value;render();});
   $("updatesTypeFilter").addEventListener("change",function(){state.updateType=this.value;render();});
   $("updatesDateFilter").addEventListener("change",function(){state.updatePeriod=this.value;render();});
