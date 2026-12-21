@@ -548,7 +548,7 @@ a{color:inherit}
         if(state.studioSpecialty!=="all" && specialties.indexOf(state.studioSpecialty)===-1)return false;
       }
       if(!state.query) return true;
-      var text=[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain].join(" ").toLowerCase();
+      var text=(state.category==="供应商资源"?[x.name,x.company,x.category,x.categories,x.url,x.domain]:[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain]).join(" ").toLowerCase();
       return text.indexOf(state.query.toLowerCase())!==-1;
     });
     if(state.sort==="name") rows.sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en");});
