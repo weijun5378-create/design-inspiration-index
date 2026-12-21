@@ -422,6 +422,7 @@ a{color:inherit}
 <script src="data-4.js"></script>
 <script src="data-5.js"></script>
 <script src="brand-data.js"></script>
+<script src="suppliers-data.js"></script>
 <script src="updates-data.js"></script>
 <script>
 (function(){
@@ -449,7 +450,7 @@ a{color:inherit}
   var supplierData = Array.isArray(window.BRANDPAPER_SUPPLIERS) ? window.BRANDPAPER_SUPPLIERS : [];
   var supplierAdditions = supplierData.map(function(item){
     var domain="";
-    try{domain=new URL(item.url).hostname.replace(/^www\\./,"");}catch(e){}
+    try{domain=new URL(item.url).hostname.replace(/^www\./,"");}catch(e){}
     return {
       id:item.id,section:"inspiration",category:"供应商资源",name:item.name,
       company:item.company,type:item.type,categories:item.categories,url:item.url,
