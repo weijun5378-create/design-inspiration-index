@@ -452,7 +452,7 @@ a{color:inherit}
     try{domain=new URL(item.url).hostname.replace(/^www\./,"");}catch(e){}
     return {
       id:item.id,section:"inspiration",category:"供应商资源",name:item.name,
-      company:item.company,type:item.type,categories:item.categories,url:item.url,
+      company:item.company,address:item.address||"",addressNote:item.addressNote||"",type:item.type,categories:item.categories,url:item.url,
       urlType:item.urlType,focus:item.focus,verification:item.verification,
       domain:domain,description:item.focus||"",custom:false
     };
