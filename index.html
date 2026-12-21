@@ -548,7 +548,7 @@ a{color:inherit}
         if(state.studioSpecialty!=="all" && specialties.indexOf(state.studioSpecialty)===-1)return false;
       }
       if(!state.query) return true;
-      var text=(state.category==="供应商资源"?[x.name,x.company,x.category,x.categories,x.url,x.domain]:[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain]).join(" ").toLowerCase();
+      var text=(state.category==="供应商资源"?[x.name,x.company,x.category,x.categories,x.address,x.url,x.domain]:[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain]).join(" ").toLowerCase();
       return text.indexOf(state.query.toLowerCase())!==-1;
     });
     if(state.sort==="name") rows.sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en");});
@@ -563,8 +563,8 @@ a{color:inherit}
       $("tableCols").innerHTML='<col style="width:15%"><col style="width:11%"><col style="width:18%"><col style="width:35%"><col style="width:13%"><col style="width:8%">';
       $("tableHead").innerHTML='<tr><th>BRAND<small>品牌名称</small></th><th>ORIGIN<small>起源国家</small></th><th>MARKETS<small>主销市场</small></th><th>BRAND OVERVIEW<small>品牌概况</small></th><th>WEBSITE<small>官方网站</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(state.category==="供应商资源"){
-      $("tableCols").innerHTML='<col style="width:22%"><col style="width:25%"><col style="width:43%"><col style="width:10%">';
-      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>COMPANY INTRODUCTION<small>公司介绍</small></th><th>VISIT<small>访问</small></th></tr>';
+      $("tableCols").innerHTML='<col style="width:19%"><col style="width:19%"><col style="width:24%"><col style="width:28%"><col style="width:10%">';
+      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>COMPANY ADDRESS<small>公司地址</small></th><th>COMPANY INTRODUCTION<small>公司介绍</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(studioMode){
       $("tableCols").innerHTML='<col style="width:20%"><col style="width:15%"><col style="width:25%"><col style="width:30%"><col style="width:10%">';
       $("tableHead").innerHTML='<tr><th>STUDIO<small>设计机构</small></th><th>COUNTRY / REGION<small>国家 / 地区</small></th><th>SPECIALTIES<small>专业方向</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 机构介绍</small></th><th>VISIT<small>访问</small></th></tr>';
@@ -716,8 +716,8 @@ a{color:inherit}
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       if(supplierMode){
-        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
-        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
+        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),address=esc(x.address||""),intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+address+'</td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
       }
       if(studioMode){
         var studioCountry=esc(splitStudioValues(x.country).join(" / ")),studioRegion=esc(splitStudioValues(x.region).join(" / ")),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
