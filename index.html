@@ -290,7 +290,7 @@ a{color:inherit}
   #updatesView .update-card p { font-size: 13px; line-height: 1.7; }
 }
 
- .supplier-address-link{color:inherit;text-decoration:none;border-bottom:1px solid #aaa;padding-bottom:2px;line-height:1.7}.supplier-address-link:hover{border-color:#171717;color:#171717}#updatesView{display:none!important}
+ .index-table.supplier-mode{min-width:1120px}.supplier-finance{font-size:12px;line-height:1.5}.supplier-finance-item+.supplier-finance-item{margin-top:11px;padding-top:9px;border-top:1px solid #e0e0dc}.supplier-finance-value{display:block;font-weight:600;color:#252525}.supplier-finance-meta{display:block;font-size:10px;color:#666;margin-top:3px}.supplier-finance-source{color:#666;text-decoration:underline;text-underline-offset:2px}.supplier-finance-missing{color:#777;font-size:11px}.supplier-finance-note{color:#666;font-size:10px;line-height:1.5;flex-basis:100%}.supplier-address-link{color:inherit;text-decoration:none;border-bottom:1px solid #aaa;padding-bottom:2px;line-height:1.7}.supplier-address-link:hover{border-color:#171717;color:#171717}#updatesView{display:none!important}
 </style>
 </head>
 <body>
@@ -359,7 +359,7 @@ a{color:inherit}
     </div>
     <div class="studio-filters" id="supplierFilters" hidden aria-label="Supplier filters">
       <label>产品品类 / PRODUCT CATEGORY<select id="supplierCategoryFilter"><option value="all">全部品类 / ALL CATEGORIES</option></select></label>
-      <button type="button" class="studio-reset" id="supplierReset">重置筛选 / RESET</button>
+      <button type="button" class="studio-reset" id="supplierReset">重置筛选 / RESET</button><div class="supplier-finance-note">经营数据按原始口径和年份展示。企业营收不等于品牌销售额；产值、出口额和产能仅供规模参考。规模等级仅用于明确年度的人民币营收或企业销售收入（S≥50亿，A 10–50亿，B 1–10亿，C 0.1–1亿，D&lt;0.1亿）。历史数据不代表现状。</div>
     </div>
     <section class="updates-section updates-view" id="updatesView" hidden aria-labelledby="latestTitle">
       <div class="updates-heading">
@@ -453,7 +453,7 @@ a{color:inherit}
     return {
       id:item.id,section:"inspiration",category:"供应商资源",name:item.name,
       company:item.company,address:item.address||"",addressNote:item.addressNote||"",type:item.type,categories:item.categories,url:item.url,
-      urlType:item.urlType,focus:item.focus,verification:item.verification,
+      urlType:item.urlType,focus:item.focus,verification:item.verification,financials:Array.isArray(item.financials)?item.financials:[],financeChecked:item.financeChecked||"",
       domain:domain,description:item.focus||"",custom:false
     };
   });
@@ -464,7 +464,8 @@ a{color:inherit}
   });
   var custom = [];
   try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e) { custom = []; }
-  var state = {category:"全部",query:"",sort:"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all",supplierCategory:"all",supplierType:"all"};
+  var initialSupplierCategory=new URLSearchParams(window.location.search).get("category")==="suppliers";
+  var state = {category:initialSupplierCategory?"供应商资源":"全部",query:"",sort:initialSupplierCategory?"name":"original",updateBrand:"all",updateType:"all",updatePeriod:"all",studioSpecialty:"all",studioCountry:"all",studioRegion:"all",supplierCategory:"all",supplierType:"all"};
   var sortPreferences = Object.create(null);
   function defaultSortFor(category){
     return ["设计公司","插画公司","品牌文具","字体设计","线上店铺","供应商资源"].indexOf(category)!==-1?"name":"original";
@@ -543,7 +544,7 @@ a{color:inherit}
         if(state.studioSpecialty!=="all" && specialties.indexOf(state.studioSpecialty)===-1)return false;
       }
       if(!state.query) return true;
-      var text=(state.category==="供应商资源"?[x.name,x.company,x.category,x.categories,x.address,x.url,x.domain]:[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain]).join(" ").toLowerCase();
+      var text=(state.category==="供应商资源"?[x.name,x.company,x.category,x.categories,x.address,x.url,x.domain,(x.financials||[]).map(function(m){return [m.label,m.value,m.period,m.confidence,m.scope,m.grade].join(" ");}).join(" ")]:[x.name,x.company,x.category,x.description,x.overview,x.country,x.region,(x.specialties||[]).join(" "),x.market,x.categories,x.focus,x.type,x.url,x.excelWebsite,x.domain]).join(" ").toLowerCase();
       return text.indexOf(state.query.toLowerCase())!==-1;
     });
     if(state.sort==="name") rows.sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en");});
@@ -558,8 +559,8 @@ a{color:inherit}
       $("tableCols").innerHTML='<col style="width:15%"><col style="width:11%"><col style="width:18%"><col style="width:35%"><col style="width:13%"><col style="width:8%">';
       $("tableHead").innerHTML='<tr><th>BRAND<small>品牌名称</small></th><th>ORIGIN<small>起源国家</small></th><th>MARKETS<small>主销市场</small></th><th>BRAND OVERVIEW<small>品牌概况</small></th><th>WEBSITE<small>官方网站</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(state.category==="供应商资源"){
-      $("tableCols").innerHTML='<col style="width:19%"><col style="width:19%"><col style="width:24%"><col style="width:28%"><col style="width:10%">';
-      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>COMPANY ADDRESS<small>公司地址</small></th><th>COMPANY INTRODUCTION<small>公司介绍</small></th><th>VISIT<small>访问</small></th></tr>';
+      $("tableCols").innerHTML='<col style="width:17%"><col style="width:17%"><col style="width:19%"><col style="width:25%"><col style="width:15%"><col style="width:7%">';
+      $("tableHead").innerHTML='<tr><th>COMPANY / BRAND<small>企业 / 品牌</small></th><th>PRODUCT CATEGORIES<small>核心品类</small></th><th>COMPANY ADDRESS<small>公司地址</small></th><th>BUSINESS SCALE<small>年营收 / 销售额 / 规模参考</small></th><th>COMPANY INTRODUCTION<small>公司介绍</small></th><th>VISIT<small>访问</small></th></tr>';
     }else if(studioMode){
       $("tableCols").innerHTML='<col style="width:20%"><col style="width:15%"><col style="width:25%"><col style="width:30%"><col style="width:10%">';
       $("tableHead").innerHTML='<tr><th>STUDIO<small>设计机构</small></th><th>COUNTRY / REGION<small>国家 / 地区</small></th><th>SPECIALTIES<small>专业方向</small></th><th>FOCUS / DESCRIPTION<small>内容方向 / 机构介绍</small></th><th>VISIT<small>访问</small></th></tr>';
@@ -577,7 +578,7 @@ a{color:inherit}
     removePreview();
     var preview=document.createElement("tr");
     preview.className="preview-row";preview.setAttribute("data-for",String(x.id));
-    var colCount=brandMode?6:5,target=websiteOf(x),host=domainOf(x);
+    var colCount=brandMode||state.category==="供应商资源"?6:5,target=websiteOf(x),host=domainOf(x);
     preview.innerHTML='<td colspan="'+colCount+'" class="preview-cell"><div class="preview-panel"><div class="preview-image-wrap"><div class="preview-loading">LOADING WEBSITE PREVIEW / 正在生成网站预览…</div><img class="preview-image" alt="'+esc(x.name)+' website screenshot" loading="eager"></div><div class="preview-meta"><div class="preview-kicker">LIVE WEBSITE PREVIEW / 网站首页预览</div><strong>'+esc(x.name)+'</strong><p>'+esc(x.description||x.overview||"")+'</p><span>'+esc(host)+'</span><a href="'+esc(target)+'" target="_blank" rel="noopener">OPEN WEBSITE<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a><small>Preview provided by a third-party screenshot service. / 预览由第三方截图服务生成。</small></div></div></td>';
     var stableScrollX=window.scrollX,stableScrollY=window.scrollY;row.insertAdjacentElement("afterend",preview);activePreview=preview;requestAnimationFrame(function(){window.scrollTo(stableScrollX,stableScrollY);});
     preview.addEventListener("mouseenter",function(){window.clearTimeout(previewTimer);});
@@ -684,6 +685,15 @@ a{color:inherit}
     });
   }
 
+  function renderSupplierFinance(x){
+    var metrics=Array.isArray(x.financials)?x.financials:[];
+    var hasRevenue=metrics.some(function(m){return /营业收入|销售收入|企业营业额|企业年销售额/.test(m.label);});
+    var html=hasRevenue?"":'<div class="supplier-finance-missing">暂无可核实营收 / 销售额</div>';
+    return html+metrics.map(function(m){
+      var source=/^https?:\/\//i.test(m.source||"")?'<a class="supplier-finance-source" href="'+esc(m.source)+'" target="_blank" rel="noopener noreferrer">'+esc(m.confidence||"来源")+' ↗</a>':esc(m.confidence||"");
+      return '<div class="supplier-finance-item"><span class="supplier-finance-value">'+esc(m.label)+' · '+esc(m.value)+'</span><span class="supplier-finance-meta">'+esc(m.period||"年份未注明")+(m.grade?" / "+esc(m.grade)+"级（该年度）":"")+'</span>'+(m.scope?'<span class="supplier-finance-meta">'+esc(m.scope)+'</span>':"")+'<span class="supplier-finance-meta">'+source+'</span></div>';
+    }).join("");
+  }
   function render(){
     var updatesMode=state.category==="__updates__";
     var rows=updatesMode?[]:filteredRows(),brandMode=!updatesMode && state.category==="品牌文具",studioMode=!updatesMode && state.category==="设计公司",supplierMode=!updatesMode && state.category==="供应商资源";
@@ -702,7 +712,7 @@ a{color:inherit}
     renderFilters();renderStudioFilters();renderSupplierFilters();removePreview();
     if(updatesMode){renderUpdatesView();$("tableBody").innerHTML="";return;}
     var body=$("tableBody");
-    if(!rows.length){body.innerHTML='<tr><td colspan="'+(brandMode?6:5)+'" class="empty">No websites found. / 没有找到匹配的网站。</td></tr>';return;}
+    if(!rows.length){body.innerHTML='<tr><td colspan="'+(brandMode||supplierMode?6:5)+'" class="empty">No websites found. / 没有找到匹配的网站。</td></tr>';return;}
     body.innerHTML=rows.map(function(x){
       var category=x.category||"其他",en=categoryLabel(category),domain=domainOf(x),name=esc(x.name||"Untitled"),target=websiteOf(x),href=esc(target||"#");
       var edit=x.custom ? '<button class="edit-link" data-edit="'+esc(x.id)+'">EDIT / 编辑</button>' : "";
@@ -711,8 +721,8 @@ a{color:inherit}
         return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a>'+(x.custom?'<span class="cn-name">CUSTOM / 自定义</span>':"")+'</td><td class="category-cell">'+country+'</td><td class="category-cell">'+market+'</td><td class="focus-cell">'+overview+'</td><td class="domain-cell"><a href="'+href+'" target="_blank" rel="noopener">'+esc(domain)+'</a></td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a>'+edit+'</div></td></tr>';
       }
       if(supplierMode){
-        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),address=String(x.address||""),addressHtml=address?'<a class="supplier-address-link" href="https://uri.amap.com/search?keyword='+encodeURIComponent(address)+'" target="_blank" rel="noopener" title="在高德地图中查看企业位置">'+esc(address)+' ↗</a>':"—",intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
-        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+addressHtml+'</td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
+        var company=esc(x.company||"—"),products=String(x.categories||"").split(/[、，,]/).map(function(v){return '<span class="studio-tag">'+esc(v.trim())+'</span>';}).join(""),address=String(x.address||""),addressHtml=address?'<a class="supplier-address-link" href="https://uri.amap.com/search?keyword='+encodeURIComponent((x.company||x.name||"")+" "+address)+'" target="_blank" rel="noopener" title="在高德地图中查看企业位置">'+esc(address)+' ↗</a>':"—",intro=esc("主要产品涉及"+(x.categories||"文具产品")+"等领域。");
+        return '<tr class="data-row" data-id="'+esc(x.id)+'"><td><a class="site-name" href="'+href+'" target="_blank" rel="noopener">'+name+'</a><span class="studio-domain">'+company+'</span></td><td><div class="studio-tags">'+products+'</div></td><td class="focus-cell">'+addressHtml+'</td><td class="supplier-finance">'+renderSupplierFinance(x)+'</td><td class="focus-cell">'+intro+'</td><td><div class="row-actions"><a class="visit-link" href="'+href+'" target="_blank" rel="noopener">VISIT<svg class="external-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 9.5L9.5 2.5M3.5 2.5H9.5V8.5"/></svg></a></div></td></tr>';
       }
       if(studioMode){
         var studioCountry=esc(splitStudioValues(x.country).join(" / ")),studioRegion=esc(splitStudioValues(x.region).join(" / ")),studioDescription=esc(x.description||"机构介绍待补充 / Description to be completed"),studioTags=(Array.isArray(x.specialties)&&x.specialties.length?x.specialties:["待补充"]).map(function(tag){return '<span class="studio-tag">'+esc(tag)+'</span>';}).join("");
